@@ -42,3 +42,39 @@ test('orbiting preserves the orthographic scale in both model modes and after ma
  await orbit()
  expect(errors).toEqual([])
 })
+
+test('one-finger rotation preserves the magnification chosen by pinch',async({browser,baseURL})=>{
+ const context=await browser.newContext({baseURL,isMobile:true,hasTouch:true,viewport:{width:390,height:844},deviceScaleFactor:1})
+ try{
+  const page=await context.newPage()
+  const client=await context.newCDPSession(page)
+  const send=(type:'touchStart'|'touchMove'|'touchEnd',points:number[][])=>client.send('Input.dispatchTouchEvent',{
+   type,touchPoints:points.map(([x,y],id)=>({x,y,id}))
+  })
+  await page.goto('/?id=motor')
+  await expect(page.locator('.markers .tag')).toHaveCount(2)
+  const read=()=>page.locator('.stage canvas').evaluate(async el=>{
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+   return {scale:Number(el.getAttribute('data-scale')),endpoint:document.querySelector('.markers circle')?.getAttribute('cx')}
+  })
+  const drag=async()=>{
+   const initial=await read()
+   await send('touchStart',[[86,248]])
+   const endpoints=new Set()
+   for(const x of [133,201,280,300]){
+    await send('touchMove',[[x,252+Math.round(.09*x)]])
+    const sample=await read()
+    expect(sample.scale).toBeCloseTo(initial.scale,9)
+    endpoints.add(sample.endpoint)
+   }
+   await send('touchEnd',[])
+   expect(endpoints.size).toBeGreaterThan(2)
+   return initial.scale
+  }
+  const before=await drag()
+  await send('touchStart',[[140,270],[240,270]])
+  await send('touchMove',[[115,270],[265,270]])
+  await send('touchEnd',[])
+  expect(await drag()).toBeCloseTo(before*1.5,5)
+ }finally{await context.close()}
+})

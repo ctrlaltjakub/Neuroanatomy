@@ -25,7 +25,11 @@ test('context gains opacity only behind the focus and never covers translucent n
  await page.setViewportSize({width:390,height:844})
  const samples=(x:number):Rect[]=>[[x,7,8,1.3,1.3],[x,-7,-8,1.3,1.3]]
  // The extra partner panel crosses the center of the translucent selection.
- const body=Buffer.concat([panels(514,[0,0,0,8,5]),panels(25,...samples(-12),[0,0,7,5,3]),panels(1003,...samples(12))])
+ const pallidum=panels(25,...samples(-12),[0,0,7,5,3])
+ const body=Buffer.concat([panels(514,[0,0,0,8,5]),pallidum,panels(1003,...samples(12))])
+ // The illustrated pallidum has its own mesh. Give it the same test
+ // locations so both models use the controlled near and far depths.
+ await page.route('**/models/illustrations.gz',route=>route.fulfill({body:pallidum,contentType:'application/octet-stream'}))
  await page.route('**/models/brain.gz',route=>route.fulfill({body,contentType:'application/octet-stream'}))
  await page.goto('/?id=thalamus')
  await expect(page.locator('.markers .tag').first()).toBeVisible()
