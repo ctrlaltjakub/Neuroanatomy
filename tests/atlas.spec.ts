@@ -279,3 +279,31 @@ test('small paired structures fit both profile and anterior views on mobile',asy
  expect(left).toBeGreaterThan(180)
  expect(right).toBeGreaterThan(180)
 })
+
+test('relationship descriptions stay directional across languages, endpoints and whole groups',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ const openLinks=()=>page.locator('.tabs [data-panel=links]').click()
+ const switchLanguage=async(lang:string)=>{
+  await page.locator('.lang>button').click()
+  await page.locator('button[lang="'+lang+'"]').click()
+ }
+ const text=page.locator('.relation p').filter({hasText:/VPL .*somato/i})
+ const pl='VPL przekazuje czucie z tułowia i kończyn do kory somatosensorycznej.'
+ const de='Der VPL leitet sensible Signale aus Rumpf und Gliedmaßen zum somatosensorischen Kortex.'
+ await page.goto('/?id=vpl&lang=pl')
+ await openLinks()
+ await expect(text).toHaveText(pl)
+ await switchLanguage('de')
+ await expect(text).toHaveText(de)
+ await page.locator('.textLink').click()
+ await expect(text).toContainText('VPL relays body sensation')
+ await page.locator('.textLink').click()
+ await expect(text).toHaveText(de)
+ await text.click()
+ await expect(page.locator('h1')).toHaveText('Gyrus postcentralis')
+ await openLinks()
+ await expect(text).toHaveText(de)
+ await page.goto('/?id=group-thal&lang=pl')
+ await openLinks()
+ await expect(page.locator('.relation p').filter({hasText:pl})).toHaveCount(1)
+})

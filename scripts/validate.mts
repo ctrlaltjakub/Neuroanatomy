@@ -24,7 +24,7 @@ for(const entry of entries){
 assert.equal(gunzipSync(readFileSync('public/models/slices.gz')).length,148*190*200*3)
 assert.deepEqual(errors,[])
 console.log(entries.length,'entries,',Object.keys(plates).length,'figures,',entries.reduce((a,x)=>a+x.links.length,0)/2,'relationships')
-import {notes,captions} from '../src/locales.ts'
+import {notes,captions,relationshipNotes} from '../src/locales.ts'
 import {pathways} from '../src/pathways.ts'
 function checkRows(data:string,count:number,expected:string[]){
  const rows=data.trim().split('\n').map(l=>l.split('|'))
@@ -33,6 +33,16 @@ function checkRows(data:string,count:number,expected:string[]){
 }
 checkRows(notes,9,entries.map(e=>e.id))
 checkRows(captions,3,Object.keys(plates))
+const pairs=entries.flatMap(e=>e.links.filter(link=>link.pair===e.id+'.'+link.id).map(link=>link.pair))
+checkRows(relationshipNotes,3,pairs)
+assert.equal(pairs.length,new Set(pairs).size)
+for(const entry of entries){
+ for(const link of entry.links){
+  assert(entries.some(other=>other.id===link.id&&other.links.some(reverse=>
+   reverse.id===entry.id&&reverse.pair===link.pair&&reverse.detail===link.detail)),link.pair)
+ }
+}
+console.log(pairs.length,'relationships verified in both directions and all three languages')
 for(const row of pathways){
  assert(plates[row[4]])
  for(const key of row[3].split(' '))assert(entries.some(e=>e.id===key))

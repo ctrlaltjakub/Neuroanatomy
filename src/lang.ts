@@ -1,5 +1,5 @@
 import {createContext,useContext} from 'react'
-import {notes,captions} from './locales'
+import {notes,captions,relationshipNotes} from './locales'
 import {byId,byGroup,plates} from './atlas'
 export type Lang='en'|'pl'|'de'
 export const LangContext=createContext<Lang>('en')
@@ -36,6 +36,7 @@ function read(source:string){
  return [key,text]
  }))
 }
+export const relationshipMap=read(relationshipNotes)
 export const noteMap=read(notes),figureMap=read(captions),groupMap=read(groupText)
 export const useLang=()=>{
  const lang=useContext(LangContext)

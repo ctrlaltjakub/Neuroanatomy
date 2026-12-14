@@ -4,7 +4,7 @@ import {Box,Layers3,Waypoints,BookOpen,Bookmark,Sun,Moon,ChevronDown,ChevronRigh
 import {landmarks,byPart,type Landmark} from './landmarks'
 import {areas,aliases} from './regions'
 import {parents,regionViews,collections,collectionOf,memberColor,entries,byId,byGroup,groups,findEntries,plates,references,type Entry} from './atlas'
-import {LangContext,useLang,noteMap,groupMap,type Lang} from './lang'
+import {LangContext,useLang,noteMap,relationshipMap,groupMap,type Lang} from './lang'
 import {Stage} from './Stage'
 import {Mri} from './Mri'
 import {Illustration} from './Illustration'
@@ -24,7 +24,7 @@ function Root(){
  return <LangContext.Provider value={lang}><App setLang={change}/></LangContext.Provider>
 }
 function App({setLang}:{setLang:(l:Lang)=>void}){
- const {lang,t,name,group,fig}=useLang()
+ const {lang,index,t,name,group,fig}=useLang()
  const [dark,setDark]=useState(()=>get('theme','light')==='dark')
  const [saved,setSaved]=useState<string[]>(()=>{try{return JSON.parse(get('saved','[]')).filter((id:string)=>byId[id])}catch{return []}})
  const [item,setItem]=useState<Entry>(()=>Object.hasOwn(byId,initial.get('id')??'')?byId[initial.get('id')!]:byId.frontal)
@@ -231,13 +231,13 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
      </>}
      {panel==='links'&&<><h3><Waypoints/>{t('Connections & relations','Połączenia i relacje','Verbindungen & Lage')}</h3>
       <p className="fine">{t('Selected pathways and nearby structures. Some links are indirect.','Wybrane drogi i struktury sąsiednie. Część połączeń jest pośrednia.','Ausgewählte Bahnen und Nachbarstrukturen. Einige Verbindungen sind indirekt.')}</p>
-      {item.links.map(({id,detail,source},i)=><button className="relation" key={id+i} onClick={()=>visit(id)}><span><i style={{background:byId[id].color}}/>{source?name(source)+' · ':''}{name(id)}<ChevronRight/></span>{lang==='en'||allText?<p>{detail}</p>:<p>{noteMap[id][offset+1].split('/').join(' · ')}</p>}</button>)}
+      {item.links.map(({id,pair,detail,source})=><button className="relation" key={pair} onClick={()=>visit(id)}><span><i style={{background:byId[id].color}}/>{source?name(source)+' · ':''}{name(id)}<ChevronRight/></span><p lang={allText?'en':lang}>{lang==='en'||allText?detail:relationshipMap[pair][index]}</p></button>)}
      </>}
      {panel==='clinical'&&<>
       <h3><Stethoscope/>{t('Possible effects of damage','Możliwe skutki uszkodzenia','Mögliche Ausfälle')}</h3> {item.members?item.members.map(id=><button className="relation" key={id} onClick={()=>visit(id)}><span><i style={{background:memberColor(item,id)}}/>{name(id)}<ChevronRight/></span><p>{lang==='en'||allText?byId[id].damage:noteMap[id][offset+2]}</p></button>):<p className="intro">{local?local[offset+2]:item.damage}</p>}
       <div className="notice">{t('Effects depend on the side, extent and cause of injury. This atlas is for study only. Sudden neurological symptoms require emergency care.','Objawy zależą od strony, zakresu i przyczyny uszkodzenia. Atlas służy wyłącznie do nauki. Nagłe objawy neurologiczne wymagają pilnej pomocy medycznej.','Die Folgen hängen von Seite, Ausmaß und Ursache der Schädigung ab. Nur für Lernzwecke. Plötzliche neurologische Symptome erfordern sofortige medizinische Hilfe.')}</div>
      </>}
-     {lang!=='en'&&!inRegions&&(!isGroup||panel!=='overview')&&<button className="textLink" onClick={()=>setAllText(!allText)}><Languages/>{allText?t('Summary','Wróć do skrótu','Zur Kurzfassung'):t('English','Pełny opis po angielsku','Englischer Volltext')}</button>}
+     {lang!=='en'&&!inRegions&&(!isGroup||panel!=='overview')&&<button className="textLink" onClick={()=>setAllText(!allText)}><Languages/>{allText?t('Summary','Wróć do wersji polskiej','Zur deutschen Fassung'):t('English','Pełny opis po angielsku','Englischer Volltext')}</button>}
      <div className="subhead"><h3><BookOpen/>{t('Reference figures','Ryciny','Abbildungen')}</h3><button onClick={()=>{setGallery('');open('gallery')}}>{t('View all','Wszystkie','Alle')}<ChevronRight size={14}/></button></div>
      <div className="thumbs">{item.figs.slice(0,2).map(thumb)}</div>
      <button className="sources" onClick={()=>open('about')}><Library/>{t('Sources & further reading','Źródła i literatura','Quellen & Literatur')}<ChevronRight/></button>

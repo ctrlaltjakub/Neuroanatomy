@@ -5,7 +5,7 @@ export const plates:Record<string,{title:string,author:string,license:string,url
 export const references:Record<string,{title:string,author:string,url:string}>=sources
 export interface Entry {
  members?:string[];overview?:string[];pins?:string[];extra?:number[]
- id:string; name:string; alt:string; group:string; ids:number[]; text:string; tasks:string[]; links:{id:string,detail:string,source?:string}[]; damage:string; figs:string[]; refs:string[]; color:string
+ id:string; name:string; alt:string; group:string; ids:number[]; text:string; tasks:string[]; links:{id:string,pair:string,detail:string,source?:string}[]; damage:string; figs:string[]; refs:string[]; color:string
 }
 export interface Group { id:string;name:string;color:string;items:Entry[]; refs:string[] }
 export const groups:Group[]=[], byId:Record<string,Entry>={}, byGroup:Record<string,Group>={}
@@ -41,8 +41,9 @@ for(const line of raw.trim().split('\n')){
 export const missing:string[]=[]
 for(const [a,b,detail] of edges){
  if(!byId[b]){missing.push(a+' to '+b);continue}
- byId[a].links.push({id:b,detail})
- byId[b].links.push({id:a,detail})
+ const pair=a+'.'+b
+ byId[a].links.push({id:b,pair,detail})
+ byId[b].links.push({id:a,pair,detail})
 }
 export const entries=Object.values(byId)
 export const meshEntry=new Map<number,Entry>()

@@ -346,3 +346,389 @@ Circle|Koło tętnicze Willisa|Willis-Kreislauf
 769|Czaszka i opony mózgowe|Schädel und Hirnhäute
 1316|Opony i przestrzeń podpajęczynówkowa|Hirnhäute und Subarachnoidalraum
 `
+
+// The same relationship, with anatomical direction intact, is shown from either endpoint.
+export const relationshipNotes=`
+frontal.parietal|Sieci czołowo-ciemieniowe koordynują uwagę i ruchy celowe.|Frontoparietale Netzwerke koordinieren Aufmerksamkeit und zielgerichtete Bewegungen.
+parietal.occipital|Grzbietowy szlak wzrokowy przekazuje informacje przestrzenne z kory potylicznej do tylnej kory ciemieniowej.|Der dorsale Sehpfad leitet räumliche Informationen vom Okzipitalkortex zum hinteren Parietalkortex.
+temporal.frontal|Grzbietowe i brzuszne szlaki językowe łączą korę skroniową z czołową.|Dorsale und ventrale Sprachbahnen verbinden Temporal- und Frontalkortex.
+occipital.temporal|Brzuszny szlak wzrokowy uczestniczy w rozpoznawaniu przedmiotów i twarzy.|Der ventrale Sehpfad trägt zum Erkennen von Objekten und Gesichtern bei.
+insula.amygdala|Połączenia z ciałem migdałowatym wiążą odczucia z wnętrza ciała z emocjami.|Verbindungen zur Amygdala verknüpfen Körperempfindungen mit ihrer emotionalen Bedeutung.
+limbic.hippocampus|Okolice przyhipokampowa i śródwęchowa łączą hipokamp z korą asocjacyjną.|Parahippocampale und entorhinale Bahnen verbinden den Hippocampus mit dem Assoziationskortex.
+precentral.cst|Włókna korowo-rdzeniowe przekazują polecenia ruchowe do interneuronów i motoneuronów rdzenia.|Kortikospinale Fasern leiten Bewegungsbefehle zu Interneuronen und Motoneuronen im Rückenmark.
+precentral.putamen|Kora ruchowa wysyła włókna do skorupy w pętlach jąder podstawnych.|Der motorische Kortex projiziert im Rahmen der Basalganglienschleifen zum Putamen.
+sfg.precentral|Podczas przygotowania ruchu okolice przedruchowe wpływają na korę ruchową.|Bei der Bewegungsvorbereitung beeinflussen prämotorische Areale den motorischen Kortex.
+mfg.md|Jądro przyśrodkowo-grzbietowe wzgórza współdziała z korą przedczołową.|Der mediodorsale Thalamuskern steht mit dem präfrontalen Kortex in Wechselwirkung.
+ifg.stg|Włókna kojarzeniowe, m.in. pęczek łukowaty, łączą czołowe i skroniowe okolice językowe.|Assoziationsbahnen wie der Fasciculus arcuatus verbinden frontale und temporale Sprachareale.
+orbit.amygdala|Kora oczodołowo-czołowa i ciało migdałowate wymieniają informacje o skutkach działań i ich wartości.|Orbitofrontaler Kortex und Amygdala tauschen Informationen über Handlungsergebnisse und deren Wert aus.
+rectus.orbit|Obie okolice należą do powiązanych sieci oczodołowej części kory przedczołowej.|Beide Regionen gehören zu miteinander verbundenen orbitofrontalen Netzwerken.
+fpole.mfg|Biegun czołowy i boczna kora przedczołowa współdziałają w złożonym planowaniu.|Frontalpol und lateraler präfrontaler Kortex arbeiten bei komplexen Planungen zusammen.
+postcentral.vpl|VPL przekazuje czucie z tułowia i kończyn do kory somatosensorycznej.|Der VPL leitet sensible Signale aus Rumpf und Gliedmaßen zum somatosensorischen Kortex.
+postcentral.vpm|VPM przekazuje czucie z twarzy do bocznej części kory somatosensorycznej.|Der VPM leitet sensible Signale aus dem Gesicht zum lateralen somatosensorischen Kortex.
+spl.postcentral|Sygnały somatosensoryczne pomagają aktualizować obraz położenia ciała.|Somatosensorische Signale helfen, die Repräsentation der Körperlage zu aktualisieren.
+ipl.stg|Sieci skroniowo-ciemieniowe wspierają rozumienie języka i czytanie.|Temporoparietale Sprachnetzwerke unterstützen Sprachverständnis und Lesen.
+smg.ifg|Grzbietowe szlaki językowe łączą dolne okolice ciemieniowe z czołowymi.|Dorsale Sprachbahnen verbinden inferiore parietale und frontale Areale.
+precuneus.pcc|Sieci tylno-przyśrodkowe łączą przedklinek z tylną korą obręczy.|Posteromediale Netzwerke verbinden den Präcuneus mit dem hinteren cingulären Kortex.
+paracentral.precentral|Reprezentacja ruchowa przechodzi z powierzchni bocznej na przyśrodkową powierzchnię półkuli.|Die motorische Repräsentation setzt sich von der lateralen auf die mediale Hemisphärenfläche fort.
+stg.heschl|Pierwszorzędowe i asocjacyjne okolice słuchowe wymieniają sygnały.|Primäre und assoziative Hörfelder tauschen Informationen aus.
+mtg.ifg|Obie okolice współdziałają przy celowym przywoływaniu znaczeń słów.|Beide Areale wirken beim gezielten Abruf von Wortbedeutungen zusammen.
+itg.loc|Wzrokowa kora asocjacyjna przekazuje sygnały do dolnej kory skroniowej.|Der visuelle Assoziationskortex sendet Signale zum unteren Temporalkortex.
+tpole.amygdala|Połączenia bieguna skroniowego z ciałem migdałowatym wiążą tożsamość osoby ze znaczeniem emocjonalnym.|Verbindungen zwischen Temporalpol und Amygdala verknüpfen die Identität einer Person mit emotionaler Bedeutung.
+heschl.mgn|Promienistość słuchowa łączy ciało kolankowate przyśrodkowe z korą słuchową.|Die Hörstrahlung verbindet das Corpus geniculatum mediale mit der Hörrinde.
+fusiform.itg|Brzuszne obszary skroniowe współdziałają w złożonym rozpoznawaniu wzrokowym.|Ventrale Temporalareale arbeiten bei komplexen visuellen Erkennungsleistungen zusammen.
+cuneus.v1|Górna część pierwszorzędowej kory wzrokowej leży na klinie wzdłuż bruzdy ostrogowej.|Der obere Anteil der primären Sehrinde liegt am Cuneus entlang des Sulcus calcarinus.
+lingual.v1|Na dolnym brzegu bruzdy ostrogowej kora wzrokowa obejmuje część zakrętu językowatego.|Am unteren Ufer des Sulcus calcarinus liegt Sehrinde auf dem Gyrus lingualis.
+loc.v1|Pola pozaprążkowe przetwarzają sygnały z pierwszorzędowej kory wzrokowej.|Extrastriäre Areale verarbeiten Signale aus der primären Sehrinde.
+v1.lgn|Promienistość wzrokowa łączy ciało kolankowate boczne z korą wokół bruzdy ostrogowej.|Die Sehstrahlung verbindet das Corpus geniculatum laterale mit der Rinde am Sulcus calcarinus.
+opercular.ifg|Część wieczkowa leży za gałęzią wstępującą bruzdy bocznej.|Die Pars opercularis liegt hinter dem aufsteigenden Ast des Sulcus lateralis.
+triangular.ifg|Część trójkątna leży między gałęziami poziomą i wstępującą bruzdy bocznej.|Die Pars triangularis liegt zwischen horizontalem und aufsteigendem Ast des Sulcus lateralis.
+triangular.mtg|Czołowe i skroniowe okolice językowe współdziałają przy doborze słów.|Frontale und temporale Sprachareale arbeiten bei der Wortwahl zusammen.
+orbitalis.ifg|Część oczodołowa zajmuje przednio-dolny odcinek zakrętu czołowego dolnego.|Die Pars orbitalis bildet den vorderen unteren Abschnitt der unteren Stirnwindung.
+pmfg.mfg|Tylny odcinek zakrętu sąsiaduje z bruzdą przedśrodkową.|Der hintere Abschnitt der Windung grenzt an den Sulcus praecentralis.
+pmfg.precentral|Okolice przedruchowe i ruchowe wspólnie przygotowują ruch.|Prämotorische und motorische Areale bereiten gemeinsam Bewegungen vor.
+amfg.mfg|Przedni odcinek zakrętu należy do bocznych sieci przedczołowych.|Der vordere Abschnitt der Windung gehört zu lateralen präfrontalen Netzwerken.
+amfg.spl|Obwody czołowo-ciemieniowe wspierają uwagę i pamięć roboczą.|Frontoparietale Schaltkreise unterstützen Aufmerksamkeit und Arbeitsgedächtnis.
+angular.ipl|W płaciku ciemieniowym dolnym zakręt kątowy leży za zakrętem nadbrzeżnym.|Im unteren Scheitelläppchen liegt der Gyrus angularis hinter dem Gyrus supramarginalis.
+angular.smg|Te sąsiednie okolice uczestniczą w częściowo wspólnych sieciach językowych.|Diese benachbarten Areale gehören zu teilweise überlappenden Sprachnetzwerken.
+insular.insula|Bruzda środkowa wyspy oddziela przednie zakręty krótkie od tylnych zakrętów długich.|Der Sulcus centralis insulae trennt die vorderen kurzen von den hinteren langen Inselwindungen.
+insular.acc|Przednia wyspa i przednia kora obręczy uczestniczą w wykrywaniu istotnych zdarzeń.|Vordere Insula und vorderer cingulärer Kortex helfen, bedeutsame Ereignisse zu erkennen.
+limen.insula|Próg wyspy wyznacza jej przednio-dolne przejście w powierzchnię podstawną.|Das Limen insulae markiert den vorderen unteren Übergang der Insel zur Basalfläche.
+limen.mca|Przy progu wyspy tętnica środkowa mózgu skręca, przechodząc w odcinek wyspowy.|Nahe dem Limen biegt die A. cerebri media in ihren Inselabschnitt ein.
+hippocampus.fornix|Sklepienie przewodzi znaczną część włókien wychodzących z formacji hipokampa.|Der Fornix führt wichtige efferente Fasern der Hippocampusformation.
+hippocampus.para|Okolice śródwęchowa i przyhipokampowa pośredniczą w wymianie informacji między korą a hipokampem.|Entorhinale und parahippocampale Regionen vermitteln den Informationsaustausch zwischen Kortex und Hippocampus.
+amygdala.hypothalamus|Ciało migdałowate przez podwzgórze wpływa na reakcje autonomiczne i hormonalne.|Die Amygdala beeinflusst über den Hypothalamus vegetative und hormonelle Reaktionen.
+amygdala.hippocampus|Współdziałanie obu struktur wpływa na pamięć zdarzeń nacechowanych emocjonalnie.|Beide Strukturen beeinflussen gemeinsam die Erinnerung an emotionale Ereignisse.
+acc.frontal|Przyśrodkowe i boczne sieci czołowe monitorują wysiłek i wykonanie zadania.|Mediale und laterale frontale Netzwerke überwachen Aufwand und Leistung.
+pcc.para|Włókna obręczy łączą korę zakrętu obręczy z okolicą przyhipokampową.|Das Cingulum verbindet den cingulären Kortex mit der parahippocampalen Region.
+para.temporal|Skroniowe drogi kojarzeniowe dostarczają przetworzonych informacji czuciowych.|Temporale Assoziationsbahnen liefern verarbeitete Sinnesinformationen.
+ambiens.para|Zakręt okalający leży z przodu okolicy przyhipokampowej.|Der Gyrus ambiens liegt am vorderen Ende der parahippocampalen Region.
+mammillary.fornix|Włókna sklepienia biegnące za spoidłem przednim docierają do ciał suteczkowatych.|Postkommissurale Fornixfasern erreichen die Corpora mamillaria.
+mammillary.mtt|Pęczek suteczkowo-wzgórzowy biegnie do przedniej części wzgórza.|Der Tractus mamillothalamicus zieht zum vorderen Thalamus.
+septal.hippocampus|Przyśrodkowa część przegrody ma wzajemne połączenia z hipokampem.|Das mediale Septum ist wechselseitig mit dem Hippocampus verbunden.
+septal.fornix|Włókna przegrodowe biegną wraz ze sklepieniem.|Septale Fasern verlaufen mit dem Fornix.
+caudate.frontal|Kora przedczołowa wysyła włókna do jądra ogoniastego.|Der präfrontale Kortex projiziert zum Nucleus caudatus.
+caudate.gpi|Neurony prążkowia w drodze bezpośredniej hamują jądra wyjściowe jąder podstawnych.|Striatale Neurone der direkten Bahn hemmen die Ausgangskerne der Basalganglien.
+putamen.gpe|Neurony drogi pośredniej hamują zewnętrzną część gałki bladej.|Neurone der indirekten Bahn hemmen das äußere Pallidum.
+putamen.gpi|Neurony drogi bezpośredniej hamują wewnętrzną część gałki bladej.|Neurone der direkten Bahn hemmen das innere Pallidum.
+gpe.stn|Część zewnętrzna gałki bladej hamuje jądro niskowzgórzowe.|Das äußere Pallidum hemmt den Nucleus subthalamicus.
+gpi.va|Hamujące sygnały z gałki bladej docierają do jąder ruchowych wzgórza.|Hemmende Signale aus dem Pallidum erreichen den motorischen Thalamus.
+gpi.vl|Włókna z gałki bladej do wzgórza wpływają na obwody kory ruchowej.|Pallidothalamische Fasern beeinflussen die Schaltkreise des motorischen Kortex.
+accumbens.amygdala|Sygnały z ciała migdałowatego pomagają wiązać motywację z bodźcami emocjonalnymi.|Signale aus der Amygdala verknüpfen Anreize mit emotionalen Reizen.
+accumbens.frontal|Przyśrodkowa kora przedczołowa wysyła włókna do brzusznego prążkowia.|Der mediale präfrontale Kortex projiziert zum ventralen Striatum.
+stn.gpi|Neurony jądra niskowzgórzowego pobudzają wewnętrzną część gałki bladej.|Neurone des Nucleus subthalamicus erregen das innere Pallidum.
+stn.frontal|Droga hiperbezpośrednia prowadzi z kory do jądra niskowzgórzowego.|Die hyperdirekte Bahn verläuft vom Kortex zum Nucleus subthalamicus.
+nigra.putamen|Dopamina drogi nigrostriatalnej moduluje obwody prążkowia.|Dopamin der nigrostriatalen Bahn moduliert striatale Schaltkreise.
+nigra.caudate|Do jądra ogoniastego docierają włókna dopaminergiczne z części zbitej istoty czarnej.|Dopaminerge Fasern aus der Pars compacta erreichen den Nucleus caudatus.
+claustrum.insula|Przedmurze leży głębiej niż wyspa i łączy się z wieloma obszarami kory.|Das Claustrum liegt tief unter der Insel und ist mit vielen Kortexarealen verbunden.
+snc.putamen|Dopamina z istoty czarnej moduluje neurony projekcyjne prążkowia.|Nigrostriatales Dopamin moduliert die Projektionsneurone des Striatums.
+snc.caudate|Część zbita dostarcza dopaminę również do jądra ogoniastego.|Auch der Nucleus caudatus erhält Dopamin aus der Pars compacta.
+snc.nigra|Część zbita stanowi jeden z podziałów istoty czarnej.|Die Pars compacta ist ein Teil der Substantia nigra.
+snr.stn|Jądro niskowzgórzowe pobudza część siatkowatą istoty czarnej.|Der Nucleus subthalamicus erregt die Pars reticulata der Substantia nigra.
+snr.superiorcol|Włókna hamujące do wzgórka górnego uczestniczą w kontroli spojrzenia.|Hemmende Projektionen zum Colliculus superior wirken an der Blicksteuerung mit.
+snr.nigra|Część siatkowata istoty czarnej jest jedną z głównych struktur wyjściowych jąder podstawnych.|Die Pars reticulata der Substantia nigra ist ein wichtiger Ausgangskern der Basalganglien.
+vta.accumbens|Dopaminergiczne włókna mezolimbiczne docierają do jądra półleżącego.|Mesolimbische dopaminerge Fasern erreichen den Nucleus accumbens.
+vta.frontal|Włókna szlaku mezokortykalnego docierają do kory przedczołowej.|Mesokortikale Projektionen erreichen den präfrontalen Kortex.
+pbp.vta|Ten obszar, często zaliczany do VTA, w modelu ma osobne granice.|Dieses Gebiet wird oft dem VTA zugerechnet und ist hier gesondert abgegrenzt.
+pbp.accumbens|Neurony dopaminergiczne wysyłają włókna do brzusznego prążkowia.|Dopaminerge Neurone projizieren zum ventralen Striatum.
+habenula.vta|Boczna część uzdeczki wpływa na neurony dopaminergiczne m.in. przez neurony hamujące.|Die laterale Habenula beeinflusst dopaminerge Neurone unter anderem über hemmende Zwischenstationen.
+habenula.thalamus|Te jądra nadwzgórza leżą przy tylno-przyśrodkowej części wzgórza.|Diese epithalamischen Kerne liegen neben dem hinteren medialen Thalamus.
+vpall.accumbens|Brzuszne prążkowie dostarcza ważnych sygnałów hamujących do brzusznej części gałki bladej.|Das ventrale Striatum liefert wichtige hemmende Signale an das ventrale Pallidum.
+vpall.md|Włókna z brzusznej części gałki bladej docierają do jądra przyśrodkowo-grzbietowego wzgórza.|Das ventrale Pallidum projiziert zum mediodorsalen Thalamuskern.
+exa.amygdala|Jądro środkowe ciała migdałowatego wiąże się czynnościowo z jądrami łożyskowymi prążka krańcowego.|Der zentrale Amygdalakern ist funktionell mit den Bettkernen der Stria terminalis verbunden.
+exa.hypothalamus|Połączenia z podwzgórzem wpływają na reakcje stresowe i autonomiczne.|Projektionen zum Hypothalamus beeinflussen Stressreaktionen und vegetative Antworten.
+thalamus.frontal|Jądra ruchowe i asocjacyjne wzgórza wymieniają sygnały z korą czołową.|Motorische und assoziative Thalamuskerne tauschen Signale mit dem Frontalkortex aus.
+thalamus.parietal|Włókna jąder czuciowych i asocjacyjnych wzgórza docierają do kory ciemieniowej.|Somatosensorische und assoziative Thalamuskerne projizieren zum Parietalkortex.
+thalamus.gpi|Włókna z gałki bladej docierają do ruchowych jąder wzgórza.|Pallidothalamische Fasern erreichen den motorischen Thalamus.
+thalamus.putamen|Jądra śródblaszkowe wzgórza wysyłają włókna do prążkowia.|Intralaminäre Thalamuskerne projizieren zum Striatum.
+thalamus.mtt|Pęczek suteczkowo-wzgórzowy kończy się w jądrach przednich wzgórza.|Der Tractus mamillothalamicus endet in den vorderen Thalamuskernen.
+vpl.gracile|Sygnały z jąder sznurów tylnych biegną do VPL po skrzyżowaniu włókien tworzących wstęgę przyśrodkową.|Signale aus den Hinterstrangkernen erreichen nach der Kreuzung über den Lemniscus medialis den VPL.
+vpl.spinothalamic|Włókna układu przednio-bocznego przekazują do wzgórza informacje o bólu i temperaturze.|Fasern des anterolateralen Systems leiten Schmerz- und Temperatursignale zum Thalamus.
+vpm.trigeminal|Jądra nerwu trójdzielnego przekazują czucie z twarzy do VPM.|Trigeminuskerne leiten sensible Gesichtssignale zum VPM.
+vpm.insula|Włókna smakowe ze wzgórza docierają do kory wyspy i wieczka.|Gustatorische Thalamusfasern erreichen Inselrinde und Operculum.
+lgn.optictract|Aksony komórek zwojowych siatkówki biegną w paśmie wzrokowym i tworzą synapsy w ciele kolankowatym bocznym.|Axone retinaler Ganglienzellen ziehen im Tractus opticus zum Corpus geniculatum laterale und bilden dort Synapsen.
+mgn.inferiorcol|Ramię wzgórka dolnego przewodzi informacje słuchowe do ciała kolankowatego przyśrodkowego.|Das Brachium colliculi inferioris leitet Hörsignale zum Corpus geniculatum mediale.
+anterior.pcc|Włókna jąder przednich wzgórza docierają do kory obręczy i kory retrosplenialnej.|Vordere Thalamuskerne projizieren zum cingulären und retrosplenialen Kortex.
+md.amygdala|Sygnały z okolic limbicznych docierają do obwodów przyśrodkowego wzgórza.|Signale aus limbischen Regionen erreichen Schaltkreise des medialen Thalamus.
+va.frontal|Włókna z VA docierają do kory przedruchowej i dodatkowego pola ruchowego.|Fasern aus dem VA erreichen den prämotorischen Kortex und das supplementärmotorische Areal.
+vl.precentral|Jądra ruchowe wzgórza wysyłają włókna do kory ruchowej.|Der motorische Thalamus projiziert zum motorischen Kortex.
+vl.dentate|Włókna z jądra zębatego biegną przez konar górny móżdżku do przeciwległych jąder ruchowych wzgórza.|Fasern aus dem Nucleus dentatus erreichen über den oberen Kleinhirnstiel den gegenüberliegenden motorischen Thalamus.
+pulvinar.parietal|Poduszka i tylna kora ciemieniowa współdziałają w kierowaniu uwagi przestrzennej.|Pulvinar und hinterer Parietalkortex arbeiten bei der räumlichen Aufmerksamkeitssteuerung zusammen.
+lp.parietal|Jądro boczne tylne wymienia sygnały z ciemieniową korą asocjacyjną.|Der Nucleus lateralis posterior tauscht Signale mit dem parietalen Assoziationskortex aus.
+ld.pcc|Jądro boczne grzbietowe łączy się z korą obręczy i korą retrosplenialną.|Der Nucleus lateralis dorsalis ist mit dem cingulären und retrosplenialen Kortex verbunden.
+cm.putamen|Włókna wzgórzowo-prążkowiowe docierają do czuciowo-ruchowej części prążkowia.|Thalamostriatale Fasern erreichen das sensomotorische Striatum.
+lamina.cm|Jądro środkowo-pośrodkowe leży w obrębie blaszki rdzennej wewnętrznej.|Der Nucleus centromedianus liegt in der Lamina medullaris interna.
+hypothalamus.stalk|Aksony i naczynia wrotne w szypule łączą podwzgórze z przysadką.|Axone und Pfortadergefäße im Hypophysenstiel verbinden Hypothalamus und Hypophyse.
+pineal.hypothalamus|Jądro nadskrzyżowaniowe pośrednio reguluje wydzielanie melatoniny przez drogę współczulną.|Der Nucleus suprachiasmaticus steuert die Melatoninfreisetzung indirekt über eine sympathische Bahn.
+pituitary.chiasm|Guz przysadki rosnący ku górze może uciskać skrzyżowanie wzrokowe.|Ein nach oben wachsender Hypophysentumor kann das Chiasma opticum komprimieren.
+anteriorpit.stalk|Naczynia wrotne przenoszą hormony regulacyjne do przedniego płata przysadki.|Pfortadergefäße transportieren Steuerhormone zum Hypophysenvorderlappen.
+posteriorpit.stalk|Aksony z podwzgórza zstępują w lejku do tylnego płata przysadki.|Hypothalamische Axone ziehen im Infundibulum zum Hypophysenhinterlappen.
+stalk.pituitary|Przez szypułę sygnały nerwowe i hormonalne docierają do płatów przysadki.|Nervale und hormonelle Signale erreichen über den Stiel die Hypophysenlappen.
+hyanterior.hypothalamus|Przednia część podwzgórza leży w pobliżu komory trzeciej.|Der vordere Hypothalamus liegt nahe dem dritten Ventrikel.
+hyanterior.stalk|Neurony przykomorowe przez szypułę wpływają na uwalnianie hormonów przysadki.|Paraventrikuläre Neurone beeinflussen über den Stiel die Hormonfreisetzung der Hypophyse.
+hychiasm.chiasm|Jądro nadskrzyżowaniowe leży tuż nad skrzyżowaniem wzrokowym.|Der Nucleus suprachiasmaticus liegt direkt über dem Chiasma opticum.
+hychiasm.posteriorpit|Aksony neuronów jądra nadwzrokowego docierają do tylnego płata przysadki.|Axone aus dem Nucleus supraopticus erreichen den Hypophysenhinterlappen.
+hysuperior.hypothalamus|Górna część okolicy guzowej leży w środkowej części podwzgórza.|Die obere Tuberalregion liegt im mittleren Hypothalamus.
+hyinferior.anteriorpit|Liberyny i dopamina docierają do przedniego płata przysadki przez naczynia wrotne.|Freisetzungshormone und Dopamin erreichen den Hypophysenvorderlappen über Pfortadergefäße.
+hyinferior.stalk|Wyniosłość pośrodkowa leży na górnym końcu szypuły przysadki.|Die Eminentia mediana liegt am oberen Ende des Hypophysenstiels.
+hyposterior.mammillary|Ciała suteczkowate leżą na dolnej powierzchni tylnej części podwzgórza.|Die Mamillarkörper liegen an der Unterseite des hinteren Hypothalamus.
+stem.cerebellum|Trzy pary konarów łączą móżdżek z pniem mózgu.|Drei Paar Kleinhirnstiele verbinden das Kleinhirn mit dem Hirnstamm.
+stem.cord|Rdzeń przedłużony przechodzi w rdzeń kręgowy.|Die Medulla oblongata geht in das Rückenmark über.
+midbrain.oculomotor|Włókna nerwu okoruchowego wychodzą na brzusznej powierzchni śródmózgowia.|Okulomotoriusfasern treten an der ventralen Mittelhirnfläche aus.
+midbrain.trochlear|Włókna nerwu bloczkowego wychodzą na grzbietowej powierzchni śródmózgowia.|Trochlearisfasern treten an der dorsalen Mittelhirnfläche aus.
+pons.cerebellum|Jądra mostu wysyłają włókna przez konar środkowy do przeciwległej półkuli móżdżku.|Brückenkerne projizieren durch den mittleren Kleinhirnstiel zur gegenüberliegenden Kleinhirnhemisphäre.
+pons.abducens|Jądro nerwu odwodzącego leży grzbietowo w dolnej części mostu.|Der Abduzenskern liegt dorsal im kaudalen Pons.
+medulla.cord|Długie drogi przechodzą między rdzeniem przedłużonym a szyjnym odcinkiem rdzenia kręgowego.|Lange Bahnen ziehen zwischen Medulla oblongata und Halsmark.
+medulla.vagus|Jądra rdzenia przedłużonego dają początek włóknom ruchowym nerwu błędnego.|Motorische Vagusfasern entspringen Kernen der Medulla oblongata.
+red.dentate|Włókna z móżdżku docierają do przeciwległego jądra czerwiennego.|Kleinhirnefferenzen erreichen den gegenüberliegenden Nucleus ruber.
+superiorcol.optictract|Część włókien siatkówkowych przez ramię wzgórka górnego dociera do tego wzgórka.|Ein Teil der retinalen Fasern erreicht den Colliculus superior über dessen Brachium.
+inferiorcol.cochlearnuc|We wzgórku dolnym zbiegają się wstępujące drogi słuchowe pnia mózgu.|Im Colliculus inferior laufen aufsteigende Hörbahnen des Hirnstamms zusammen.
+pyramid.cst|Większość włókien korowo-rdzeniowych krzyżuje się w dolnej części rdzenia przedłużonego i biegnie w drodze bocznej.|Die meisten kortikospinalen Fasern kreuzen in der unteren Medulla oblongata und verlaufen im lateralen Trakt.
+olive.cerebellum|Włókna pnące z jądra oliwki dolnej biegną do przeciwległej kory móżdżku.|Kletterfasern aus der unteren Olive ziehen zur gegenüberliegenden Kleinhirnrinde.
+crus.pyramid|Włókna korowo-rdzeniowe przechodzą z odnogi mózgu przez podstawę mostu do piramidy.|Kortikospinale Fasern ziehen vom Hirnschenkel durch die Brückenbasis zur Pyramide.
+cerebellum.vl|Sygnały z móżdżku docierają do kory ruchowej przez wzgórze.|Signale aus dem Kleinhirn erreichen über den Thalamus den motorischen Kortex.
+vermis.deepcb|Komórki Purkinjego robaka wysyłają aksony głównie do jąder wierzchu.|Purkinje-Zellen des Vermis projizieren vorwiegend zu den Nuclei fastigii.
+cbant.spinocb|Drogi rdzeniowo-móżdżkowe przekazują informacje o położeniu i ruchach ciała.|Spinozerebelläre Bahnen leiten Informationen über Körperlage und Bewegung.
+cbpost.dentate|Boczna kora móżdżku wysyła włókna głównie do jądra zębatego.|Die laterale Kleinhirnrinde projiziert vorwiegend zum Nucleus dentatus.
+nodulus.flocculus|Grudka i kłaczki tworzą płat kłaczkowo-grudkowy.|Nodulus und Flocculi bilden den Lobus flocculonodularis.
+dentate.scp|Większość włókien odprowadzających z jądra zębatego biegnie w konarze górnym móżdżku.|Die meisten Efferenzen des Nucleus dentatus verlaufen im oberen Kleinhirnstiel.
+deepcb.vestnuc|Jądro wierzchu wpływa na jądra przedsionkowe i jądra tworu siatkowatego.|Der Nucleus fastigii beeinflusst Vestibulariskerne und Kerne der Formatio reticularis.
+deepcb.red|Jądra wtrącone wysyłają włókna do przeciwległego jądra czerwiennego.|Die Nuclei interpositi projizieren zum gegenüberliegenden Nucleus ruber.
+cbwhite.dentate|Jądra głębokie móżdżku leżą w jego istocie białej.|Die tiefen Kleinhirnkerne liegen in der weißen Substanz des Kleinhirns.
+flocculus.vestnuc|Kłaczek ma bezpośrednie połączenia z jądrami przedsionkowymi.|Der Flocculus ist direkt mit den Vestibulariskernen verbunden.
+scp.vl|Skrzyżowane włókna z móżdżku docierają do ruchowych jąder wzgórza.|Gekreuzte Kleinhirnefferenzen erreichen den motorischen Thalamus.
+tonsil.medulla|Migdałki móżdżku sąsiadują z rdzeniem przedłużonym w okolicy otworu wielkiego.|Die Kleinhirntonsillen liegen nahe der Medulla oblongata am Übergang von Schädel und Halswirbelsäule.
+cbi.cbant|Płat przedni obejmuje płaciki I–V.|Der Vorderlappen umfasst die Lobuli I bis V.
+cbiii.cbant|Płat przedni obejmuje płaciki I–V.|Der Vorderlappen umfasst die Lobuli I bis V.
+cbiv.cbant|Płat przedni obejmuje płaciki I–V.|Der Vorderlappen umfasst die Lobuli I bis V.
+cbv.cbant|Płat przedni obejmuje płaciki I–V.|Der Vorderlappen umfasst die Lobuli I bis V.
+cbvi.cbpost|Płat tylny obejmuje płaciki VI–IX.|Der Hinterlappen umfasst die Lobuli VI bis IX.
+crus1.cbpost|Płat tylny obejmuje płaciki VI–IX.|Der Hinterlappen umfasst die Lobuli VI bis IX.
+crus2.cbpost|Płat tylny obejmuje płaciki VI–IX.|Der Hinterlappen umfasst die Lobuli VI bis IX.
+cbviib.cbpost|Płat tylny obejmuje płaciki VI–IX.|Der Hinterlappen umfasst die Lobuli VI bis IX.
+cbviiia.cbpost|Płat tylny obejmuje płaciki VI–IX.|Der Hinterlappen umfasst die Lobuli VI bis IX.
+cbviiib.cbpost|Płat tylny obejmuje płaciki VI–IX.|Der Hinterlappen umfasst die Lobuli VI bis IX.
+cbix.cbpost|Płat tylny obejmuje płaciki VI–IX.|Der Hinterlappen umfasst die Lobuli VI bis IX.
+cbx.cerebellum|Płacik X odpowiada płatowi kłaczkowo-grudkowemu.|Lobulus X entspricht dem Lobus flocculonodularis.
+cwm.callosum|Włókna ciała modzelowatego łączą półkule mózgu.|Balkenfasern verbinden die Großhirnhemisphären.
+cwm.cst|Zstępujące włókna korowo-rdzeniowe zbiegają się w wieńcu promienistym i torebce wewnętrznej.|Absteigende kortikospinale Fasern bündeln sich in Corona radiata und Capsula interna.
+callosum.frontal|Przednie włókna ciała modzelowatego łączą okolice czołowe.|Vordere Balkenfasern verbinden frontale Areale.
+callosum.occipital|Przez płat ciała modzelowatego biegną włókna łączące tylne wzrokowe pola asocjacyjne obu półkul.|Durch das Splenium verlaufen Fasern zwischen hinteren visuellen Assoziationsfeldern beider Hemisphären.
+antcomm.temporal|Włókna spoidła łączą części płatów skroniowych, w tym okolice przednie.|Kommissurenfasern verbinden Teile der Temporallappen, darunter vordere Temporalareale.
+fornix.anterior|Część włókien sklepienia biegnie bezpośrednio do przednich jąder wzgórza.|Einige Fornixfasern ziehen direkt zu vorderen Thalamuskernen.
+mtt.anterior|Pęczek prowadzi włókna z ciał suteczkowatych do przednich jąder wzgórza.|Die Bahn führt Fasern von den Mamillarkörpern zu den vorderen Thalamuskernen.
+optictract.chiasm|W każdym paśmie biegną skrzyżowane włókna z nosowej części siatkówki i nieskrzyżowane ze skroniowej.|Jeder Sehtrakt enthält gekreuzte Fasern der nasalen und ungekreuzte Fasern der temporalen Netzhauthälften.
+chiasm.optic|Oba nerwy wzrokowe zbiegają się w skrzyżowaniu wzrokowym.|Beide Sehnerven treffen im Chiasma opticum zusammen.
+stria.amygdala|Prążek krańcowy prowadzi włókna ciała migdałowatego wzdłuż ogona jądra ogoniastego.|Die Stria terminalis führt Amygdalafasern entlang des Schwanzes des Nucleus caudatus.
+stria.exa|Liczne włókna docierają do jąder łożyskowych prążka krańcowego.|Viele Fasern erreichen die Bettkerne der Stria terminalis.
+postcomm.midbrain|Włókna krzyżują się przy przednim końcu wodociągu mózgu.|Fasern kreuzen am rostralen Ende des Aquädukts.
+postcomm.ocn|Obustronne połączenia z okolicy przedpokrywowej umożliwiają konsensualną reakcję źrenic na światło.|Beidseitige prätektale Projektionen ermöglichen die konsensuelle Pupillenlichtreaktion.
+striamed.habenula|Prążek rdzenny wzgórza prowadzi włókna z przodomózgowia do uzdeczki.|Die Stria medullaris thalami führt Fasern aus dem Vorderhirn zur Habenula.
+striamed.septal|Część włókien prążka rdzennego pochodzi z okolicy przegrody.|Ein Teil der Fasern der Stria medullaris stammt aus der Septumregion.
+lateral.third|Płyn z każdej komory bocznej odpływa przez otwór międzykomorowy Monro do komory trzeciej.|Liquor fließt aus jedem Seitenventrikel über das Foramen Monroi in den dritten Ventrikel.
+lateral.plexus|Splot naczyniówkowy w komorach wydziela płyn mózgowo-rdzeniowy.|Der Plexus choroideus in den Ventrikeln bildet Liquor.
+third.aqueduct|Płyn mózgowo-rdzeniowy przepływa przez wodociąg mózgu do komory czwartej.|Der Liquor fließt durch den Aquädukt zum vierten Ventrikel.
+aqueduct.fourth|Wodociąg mózgu uchodzi do komory czwartej.|Der Aquädukt mündet in den vierten Ventrikel.
+fourth.centralcanal|Ku dołowi komora czwarta przechodzi w kanał środkowy, często zwężony lub zarośnięty u dorosłych.|Kaudal geht der vierte Ventrikel in den bei Erwachsenen oft verengten oder verschlossenen Zentralkanal über.
+septum.lateral|Przegroda przezroczysta tworzy część ściany przyśrodkowej każdego rogu czołowego.|Das Septum pellucidum bildet einen Teil der medialen Wand beider Vorderhörner.
+plexus.fourth|Splot naczyniówkowy występuje także w komorach trzeciej i czwartej.|Auch der dritte und der vierte Ventrikel enthalten Plexus choroideus.
+olfactory.temporal|Włókna z opuszki docierają do pierwotnej kory węchowej, m.in. w przyśrodkowej części płata skroniowego.|Fasern aus dem Riechkolben erreichen den primären olfaktorischen Kortex, auch im medialen Temporallappen.
+optic.retina|Aksony komórek zwojowych opuszczają siatkówkę w obrębie tarczy nerwu wzrokowego.|Die Axone der Ganglienzellen verlassen die Netzhaut an der Sehnervenpapille.
+oculomotor.ocn|Zespół jąder nerwu okoruchowego daje początek włóknom somatycznym ruchowym.|Der Okulomotoriuskernkomplex liefert somatomotorische Fasern.
+oculomotor.ew|Włókna przywspółczulne biegną do zwoju rzęskowego.|Parasympathische Fasern ziehen zum Ganglion ciliare.
+trochlear.ivn|Każde jądro nerwu bloczkowego unerwia przeciwległy mięsień skośny górny.|Jeder Trochleariskern innerviert den gegenüberliegenden Musculus obliquus superior.
+trigeminal.pons|Główne jądro czuciowe i jądro ruchowe nerwu trójdzielnego leżą w moście.|Der sensible Hauptkern und der motorische Kern des Trigeminus liegen im Pons.
+v1nerve.trigeminal|Włókna czuciowe V1 docierają do zwoju trójdzielnego.|Sensible V1-Fasern erreichen das Ganglion trigeminale.
+v2nerve.trigeminal|V2 przewodzi sygnały czuciowe do zwoju trójdzielnego.|V2 leitet sensible Signale zum Ganglion trigeminale.
+v3nerve.trigeminal|Korzeń ruchowy nerwu trójdzielnego łączy się z gałęzią żuchwową.|Die motorische Trigeminuswurzel schließt sich dem Unterkieferast an.
+v3nerve.facial|Włókna smakowe struny bębenkowej biegną wraz z nerwem językowym.|Geschmacksfasern der Chorda tympani verlaufen mit dem Nervus lingualis.
+abducens.vin|Aksony ruchowe wychodzą z jądra nerwu odwodzącego w moście.|Motorische Axone entspringen dem Abduzenskern im Pons.
+facial.facn|Neurony ruchowe w moście unerwiają mięśnie mimiczne.|Motorische Neurone im Pons versorgen die mimische Muskulatur.
+facial.solitary|Włókna smakowe nerwu twarzowego docierają do jądra pasma samotnego.|Geschmacksfasern des Fazialis erreichen den Nucleus tractus solitarii.
+vestibulocochlear.cochlearnuc|Włókna ślimakowe kończą się w jądrach ślimakowych.|Cochleäre Fasern enden in den Cochleariskernen.
+vestibulocochlear.vestnuc|Włókna przedsionkowe docierają do jąder przedsionkowych i móżdżku.|Vestibuläre Fasern erreichen die Vestibulariskerne und das Kleinhirn.
+glossopharyngeal.solitary|Sygnały z zatoki i kłębka szyjnego oraz informacje smakowe docierają do jądra pasma samotnego.|Afferenzen aus der Karotisregion und Geschmacksfasern erreichen den Nucleus tractus solitarii.
+glossopharyngeal.ambiguus|Włókna ruchowe unerwiają mięsień rylcowo-gardłowy.|Motorische Fasern versorgen den Musculus stylopharyngeus.
+vagus.ambiguus|Włókna ruchowe nerwu błędnego z jądra dwuznacznego unerwiają mięśnie gardła i krtani.|Branchiomotorische Fasern versorgen Rachen- und Kehlkopfmuskeln.
+vagus.dmv|Włókna przedzwojowe biegną do narządów klatki piersiowej i jamy brzusznej.|Präganglionäre Fasern ziehen zu Brust- und Bauchorganen.
+accessory.cord|Neurony ruchowe części rdzeniowej leżą w górnych segmentach szyjnych.|Die Motoneurone des spinalen Anteils liegen im oberen Halsmark.
+hypoglossal.xiin|Jądro nerwu podjęzykowego unerwia mięśnie języka po tej samej stronie.|Der Hypoglossuskern versorgt gleichseitige Zungenmuskeln.
+ocn.midbrain|Zespół jąder leży przy wodociągu mózgu na poziomie wzgórków górnych.|Der Kernkomplex liegt nahe dem Aquädukt auf Höhe der Colliculi superiores.
+ew.midbrain|Obustronne połączenia przedpokrywowe umożliwiają bezpośrednią i konsensualną reakcję źrenic na światło.|Beidseitige Signale aus dem Prätektum ermöglichen die direkte und konsensuelle Lichtreaktion.
+ivn.midbrain|Włókna wychodzą grzbietowo poniżej wzgórków dolnych.|Die Fasern treten dorsal unterhalb der Colliculi inferiores aus.
+vin.ocn|Aksony międzyjądrowe krzyżują się i wstępują w pęczku podłużnym przyśrodkowym.|Internukleäre Axone kreuzen und steigen im Fasciculus longitudinalis medialis auf.
+facn.vin|Kolano wewnętrzne nerwu VII otacza jądro VI, tworząc wzgórek twarzowy.|Das innere Fazialisknie umschlingt den Abduzenskern und bildet mit ihm den Colliculus facialis.
+vestnuc.vin|Połączenia z jądrami ruchowymi gałki ocznej stabilizują obraz podczas ruchów głowy.|Vestibuläre Projektionen zu den Augenmuskelkernen stabilisieren den Blick bei Kopfbewegungen.
+cochlearnuc.cochlea|Neurony zwoju spiralnego przekazują sygnały ze ślimaka do jąder ślimakowych.|Neurone des Ganglion spirale leiten Signale aus der Cochlea zu den Cochleariskernen.
+solitary.vagus|Włókna dośrodkowe nerwu błędnego doprowadzają sygnały trzewne do dolnej części jądra pasma samotnego.|Vagale Afferenzen leiten viszerale Signale zum kaudalen Nucleus tractus solitarii.
+ambiguus.medulla|Zawał bocznej części rdzenia przedłużonego może objąć jądro dwuznaczne i jego włókna.|Ein lateraler Medullainfarkt kann den Nucleus ambiguus und seine Fasern betreffen.
+dmv.solitary|Sygnały z jądra pasma samotnego uczestniczą w odruchach trzewnych.|Signale aus dem Nucleus tractus solitarii unterstützen viszerale Reflexe.
+xiin.medulla|Włókna biegną ku przodowi przez przyśrodkową część rdzenia przedłużonego.|Die Fasern ziehen durch die mediale Medulla oblongata nach ventral.
+ssn.facial|Włókna przywspółczulne nerwu twarzowego przełączają się w zwoju skrzydłowo-podniebiennym lub podżuchwowym.|Parasympathische Fazialisfasern werden im Ganglion pterygopalatinum oder submandibulare umgeschaltet.
+isn.glossopharyngeal|Włókna przedzwojowe biegną przez nerw bębenkowy i nerw skalisty mniejszy.|Präganglionäre Fasern verlaufen im Nervus tympanicus und im Nervus petrosus minor.
+xin.accessory|Aksony w nerwie dodatkowym unerwiają mięśnie mostkowo-obojczykowo-sutkowy i czworoboczny.|Axone im Nervus accessorius versorgen den Musculus sternocleidomastoideus und den Musculus trapezius.
+vcoch.cochlearnuc|Część brzuszna leży przy wejściu włókien nerwu ślimakowego.|Der ventrale Anteil liegt nahe der Eintrittsstelle der Cochlearisfasern.
+vcoch.vestibulocochlear|Nerw ślimakowy przekazuje sygnały słuchowe do jądra brzusznego.|Der Nervus cochlearis leitet Hörsignale zum ventralen Cochleariskern.
+dcoch.cochlearnuc|Część grzbietowa leży wzdłuż grzbietowo-bocznej powierzchni rdzenia przedłużonego.|Der dorsale Anteil liegt an der dorsolateralen Medulla oblongata.
+dcoch.vestibulocochlear|Włókna nerwu ślimakowego docierają do jądra grzbietowego.|Fasern des Nervus cochlearis erreichen den dorsalen Cochleariskern.
+retina.lgn|Większość sygnałów siatkówkowych służących świadomemu widzeniu dociera do ciała kolankowatego bocznego.|Die meisten Netzhautsignale für das bewusste Sehen erreichen das Corpus geniculatum laterale.
+cochlea.vestibulocochlear|Aksony neuronów zwoju spiralnego tworzą część ślimakową nerwu VIII.|Axone aus dem Ganglion spirale bilden den cochleären Anteil des VIII. Hirnnervs.
+vestibule.vestibulocochlear|Aksony zwoju przedsionkowego przekazują sygnały w kierunku pnia mózgu.|Axone des Ganglion vestibulare leiten Signale zum Hirnstamm.
+cord.dorsalroot|Korzenie tylne doprowadzają sygnały do rdzenia kręgowego.|Hinterwurzeln leiten afferente Signale ins Rückenmark.
+cord.ventralroot|Korzenie przednie przewodzą sygnały odśrodkowe z rdzenia.|Vorderwurzeln leiten efferente Signale aus dem Rückenmark.
+hornfront.ventralroot|Aksony ruchowe opuszczają rdzeń przez korzenie przednie.|Motorische Axone verlassen das Rückenmark über die Vorderwurzeln.
+hornback.dorsalroot|Pierwotne włókna czuciowe wchodzą przez korzenie tylne.|Primäre Afferenzen treten über die Hinterwurzeln ein.
+hornside.sympathetic|Aksony przedzwojowe współczulne biegną przez korzenie przednie i gałęzie łączące białe.|Sympathische präganglionäre Axone verlaufen über Vorderwurzeln und Rami communicantes albi.
+centralcanal.cord|Włókna bólu i temperatury krzyżują się przed kanałem środkowym.|Schmerz- und Temperaturfasern kreuzen vor dem Zentralkanal.
+dorsalroot.ganglion|Ciała neuronów czuciowych leżą w zwoju rdzeniowym korzenia tylnego.|Die Zellkörper sensibler Neurone liegen im Spinalganglion der Hinterwurzel.
+ganglion.hornback|Wypustki ośrodkowe wnikają do rdzenia. Wiele kończy się w rogu tylnym.|Die zentralen Fortsätze treten ins Rückenmark ein. Viele enden im Hinterhorn.
+ventralroot.dorsalroot|Oba korzenie łączą się w mieszany nerw rdzeniowy.|Beide Wurzeln vereinigen sich zu einem gemischten Spinalnerv.
+cauda.cord|Korzenie ogona końskiego łączą się z dolnymi segmentami rdzenia.|Die Wurzeln der Cauda equina stehen mit den unteren Rückenmarkssegmenten in Verbindung.
+propriusn.hornback|Jądro własne leży w rogu tylnym głębiej niż istota galaretowata.|Der Nucleus proprius liegt im Hinterhorn tiefer als die Substantia gelatinosa.
+propriusn.spinothalamic|Część neuronów projekcyjnych wysyła włókna do wstępujących dróg przednio-bocznych.|Einige Projektionsneurone tragen zu den aufsteigenden anterolateralen Bahnen bei.
+imm.centralcanal|Przyśrodkowa część istoty szarej pośredniej leży przy kanale środkowym.|Die mediale intermediäre graue Substanz liegt nahe dem Zentralkanal.
+imm.hornside|Interneurony rdzenia uczestniczą w obwodach odruchów trzewnych i autonomicznych.|Spinale Interneurone wirken an viszeralen und vegetativen Reflexen mit.
+cst.hornfront|Polecenia ruchowe docierają do komórek rogu przedniego bezpośrednio lub przez interneurony.|Motorische Befehle erreichen Vorderhornzellen direkt oder über Interneurone.
+acst.precentral|Część włókien tej drogi pochodzi z kory ruchowej.|Ein Teil der Fasern dieser Bahn stammt aus dem motorischen Kortex.
+gracile.medulla|Aksony neuronów drugiego rzędu krzyżują się w rdzeniu przedłużonym jako włókna łukowate wewnętrzne.|Axone zweiter Ordnung kreuzen als Fibrae arcuatae internae in der Medulla oblongata.
+cuneate.medulla|Włókna kończą się w jądrze klinowatym przed skrzyżowaniem wstęg.|Die Fasern werden vor der Schleifenkreuzung im Nucleus cuneatus umgeschaltet.
+spinothalamic.hornback|Neurony projekcyjne rogu tylnego dają początek części włókien tej drogi.|Projektionsneurone im Hinterhorn tragen zu dieser Bahn bei.
+spinocb.cerebellum|Włókna drogi tylnej wchodzą głównie przez konar dolny móżdżku, a przedniej przez górny.|Die hintere Bahn erreicht das Kleinhirn vorwiegend über den unteren, die vordere über den oberen Kleinhirnstiel.
+vestspinal.vestnuc|Jądra przedsionkowe dają początek tym włóknom zstępującym.|Diese absteigenden Fasern entspringen den Vestibulariskernen.
+retspinal.hornfront|Interneurony rdzenia przekazują sygnały z tworu siatkowatego do motoneuronów.|Spinale Interneurone vermitteln Signale der Formatio reticularis an Motoneurone.
+rubro.red|Droga rozpoczyna się w części wielkokomórkowej jądra czerwiennego.|Die Bahn entspringt dem großzelligen Anteil des Nucleus ruber.
+tecto.superiorcol|Głębokie warstwy wzgórka górnego wpływają na interneurony odcinka szyjnego.|Tiefe Schichten des Colliculus superior beeinflussen Interneurone im Halsmark.
+lissauer.hornback|Cienkie pierwotne włókna czuciowe wnikają do powierzchownych blaszek rogu tylnego.|Dünne primäre Afferenzen treten in oberflächliche Schichten des Hinterhorns ein.
+proprius.cord|Neurony własne rdzenia łączą obwody interneuronów i motoneuronów między segmentami.|Propriospinale Neurone verbinden Schaltkreise von Interneuronen und Motoneuronen zwischen Segmenten.
+brachial.radial|Nerw promieniowy odchodzi od pęczka tylnego splotu ramiennego.|Der Nervus radialis entspringt dem Fasciculus posterior des Armplexus.
+brachial.median|Nerw pośrodkowy otrzymuje włókna z pęczków przyśrodkowego i bocznego.|Der Nervus medianus erhält Fasern aus dem medialen und dem lateralen Faszikel.
+axillary.brachial|Nerw pachowy odchodzi od pęczka tylnego splotu ramiennego.|Der Nervus axillaris entspringt dem Fasciculus posterior des Armplexus.
+musculocutaneous.brachial|Nerw mięśniowo-skórny odchodzi od pęczka bocznego.|Der Nervus musculocutaneus entspringt dem Fasciculus lateralis.
+radial.cord|Aksony ruchowe pochodzą z segmentów zgrubienia szyjnego.|Motorische Axone stammen aus Segmenten der Halsanschwellung.
+median.cord|Do nerwu przez splot biegną włókna z segmentów szyjnych i górnych piersiowych.|Fasern aus Hals- und oberen Brustsegmenten erreichen den Nerv über den Plexus.
+ulnar.brachial|Większość włókien nerwu łokciowego biegnie przez pień dolny i pęczek przyśrodkowy.|Die meisten Ulnarisfasern verlaufen über den Truncus inferior und den Fasciculus medialis.
+longthoracic.brachial|Nerw piersiowy długi odchodzi bezpośrednio od gałęzi przednich nerwów szyjnych.|Der Nervus thoracicus longus entspringt direkt den vorderen Ästen zervikaler Spinalnerven.
+femoral.saphenous|Nerw udowo-goleniowy, gałąź nerwu udowego, unerwia czuciowo przyśrodkową powierzchnię goleni.|Der Nervus saphenus ist ein Ast des Nervus femoralis und versorgt den medialen Unterschenkel sensibel.
+saphenous.cord|Włókna czuciowe docierają do rdzenia przez lędźwiowe korzenie tylne.|Sensible Fasern erreichen das Rückenmark über lumbale Hinterwurzeln.
+obturator.cord|Włókna gałęzi przednich nerwów lędźwiowych biegną przez splot lędźwiowy.|Fasern vorderer Äste lumbaler Spinalnerven verlaufen durch den Plexus lumbalis.
+sciatic.tibial|Część piszczelowa nerwu kulszowego biegnie dalej w tylnej części goleni.|Der tibiale Anteil des Ischiasnervs setzt sich am hinteren Unterschenkel fort.
+sciatic.fibular|Nerw strzałkowy wspólny, gałąź nerwu kulszowego, owija się wokół szyjki strzałki.|Der Nervus fibularis communis zweigt vom Ischiasnerv ab und zieht um den Fibulahals.
+tibial.cord|Włókna z segmentów krzyżowych uczestniczą w łuku odruchu ze ścięgna Achillesa.|Fasern aus sakralen Segmenten sind am Achillessehnenreflex beteiligt.
+fibular.cord|Dwie gałęzie końcowe przewodzą włókna ruchowe do przedniego i bocznego przedziału goleni.|Beide Endäste leiten motorische Fasern zur vorderen und lateralen Unterschenkelloge.
+gluteal.cord|Włókna lędźwiowo-krzyżowe biegną przez splot krzyżowy.|Lumbosakrale Fasern verlaufen durch den Plexus sacralis.
+pudendal.cord|Motoneurony krzyżowe unerwiają mięśnie poprzecznie prążkowane zwieraczy zewnętrznych.|Sakrale Motoneurone versorgen die quergestreiften äußeren Schließmuskeln.
+sympathetic.hypothalamus|Zstępujące drogi podwzgórza wpływają na przedzwojowe neurony współczulne.|Absteigende hypothalamische Bahnen beeinflussen präganglionäre sympathische Neurone.
+suprascapular.brachial|Nerw nadłopatkowy odchodzi zwykle od pnia górnego.|Der Nervus suprascapularis entspringt meist dem Truncus superior.
+thoracodorsal.brachial|Nerw piersiowo-grzbietowy odchodzi od pęczka tylnego.|Der Nervus thoracodorsalis zweigt vom Fasciculus posterior ab.
+dorsalscap.brachial|Nerw grzbietowy łopatki odchodzi zwykle od gałęzi przedniej C5 przy korzeniach splotu.|Der Nervus dorsalis scapulae entspringt meist nahe den Plexuswurzeln dem vorderen Ast von C5.
+lateralcutaneous.cord|Włókna czuciowe docierają do rdzenia przez korzenie tylne L2 i L3.|Sensible Fasern erreichen das Rückenmark über die Hinterwurzeln L2 und L3.
+genitofemoral.cord|Włókna z górnych segmentów lędźwiowych biegną przez splot lędźwiowy.|Fasern aus oberen Lumbalsegmenten ziehen durch den Plexus lumbalis.
+ilioinguinal.cord|Nerw biodrowo-pachwinowy pochodzi zwykle z gałęzi przedniej L1.|Der Nervus ilioinguinalis entspringt meist dem vorderen Ast von L1.
+iliohypogastric.cord|Nerw biodrowo-podbrzuszny pochodzi zwykle z L1, czasem z udziałem T12.|Der Nervus iliohypogastricus stammt meist aus L1, teils mit Fasern aus T12.
+sural.tibial|Nerw łydkowy często otrzymuje włókna nerwu skórnego łydki przyśrodkowego od nerwu piszczelowego.|Der Nervus suralis erhält häufig Fasern aus dem Nervus cutaneus surae medialis des Nervus tibialis.
+deepfib.fibular|Nerw strzałkowy głęboki oddziela się od powierzchownego w pobliżu szyjki strzałki.|Der tiefe Fibularisast trennt sich nahe dem Fibulahals vom oberflächlichen Ast.
+superfib.fibular|Nerw strzałkowy powierzchowny odchodzi od wspólnego w górnej części goleni.|Der Nervus fibularis superficialis entspringt am proximalen Unterschenkel dem Nervus fibularis communis.
+ica.mca|Tętnica środkowa mózgu jest gałęzią końcową tętnicy szyjnej wewnętrznej.|Die A. cerebri media ist ein Endast der A. carotis interna.
+ica.aca|Tętnica przednia mózgu jest drugą gałęzią końcową tętnicy szyjnej wewnętrznej.|Die A. cerebri anterior ist der zweite Endast der A. carotis interna.
+aca.paracentral|Gałęzie tętnicy przedniej mózgu zaopatrują reprezentację kończyny dolnej na powierzchni przyśrodkowej półkuli.|Äste der A. cerebri anterior versorgen die Beinrepräsentation an der medialen Hemisphärenfläche.
+mca.insula|Gałęzie odcinka M2 biegną po powierzchni wyspy.|M2-Äste verlaufen über die Inseloberfläche.
+mca.putamen|Tętnice soczewkowo-prążkowiowe zaopatrują dużą część skorupy i sąsiednią część torebki wewnętrznej.|Lentikulostriatale Äste versorgen große Teile des Putamens und angrenzende Bereiche der Capsula interna.
+acom.aca|Tętnica łącząca przednia umożliwia przepływ między tętnicami przednimi mózgu.|Die A. communicans anterior ermöglicht den Blutfluss zwischen beiden vorderen Hirnarterien.
+pcom.ica|Tętnica łącząca tylna łączy przednią i tylną część krążenia mózgowego.|Die A. communicans posterior verbindet vorderen und hinteren Hirnkreislauf.
+pcom.pca|Tętnica łącząca tylna dochodzi do początkowej części tętnicy tylnej mózgu.|Die A. communicans posterior mündet in die proximale A. cerebri posterior.
+vertebral.basilar|Obie tętnice kręgowe łączą się w tętnicę podstawną.|Die beiden Vertebralarterien vereinigen sich zur A. basilaris.
+vertebral.pica|PICA odchodzi zwykle od tętnicy kręgowej.|Die PICA entspringt meist der A. vertebralis.
+basilar.pca|Tętnica podstawna dzieli się na dwie tętnice tylne mózgu.|Die A. basilaris teilt sich in die beiden hinteren Hirnarterien.
+basilar.pons|Gałęzie przyśrodkowe i gałęzie okalające tętnicy podstawnej zaopatrują most.|Paramediane und zirkumferente Äste der A. basilaris versorgen den Pons.
+pca.v1|Gałęzie ostrogowe zaopatrują pierwszorzędową korę wzrokową.|Äste der A. calcarina versorgen die primäre Sehrinde.
+pica.medulla|Gałęzie PICA mogą zaopatrywać boczną część rdzenia przedłużonego.|Äste der PICA können die laterale Medulla oblongata versorgen.
+aica.basilar|AICA odchodzi zwykle od dolnego odcinka tętnicy podstawnej.|Die AICA entspringt meist dem unteren Abschnitt der A. basilaris.
+sca.basilar|Tętnica górna móżdżku odchodzi zwykle blisko szczytu tętnicy podstawnej.|Die A. cerebelli superior entspringt meist nahe der Basilarisspitze.
+ophthalmic.ica|Tętnica oczna odchodzi od wewnątrzczaszkowego odcinka tętnicy szyjnej wewnętrznej.|Die A. ophthalmica entspringt dem intrakraniellen Abschnitt der A. carotis interna.
+ophthalmic.retina|Tętnica środkowa siatkówki zaopatruje jej wewnętrzne warstwy.|Die A. centralis retinae versorgt die inneren Netzhautschichten.
+willis.acom|Tętnica łącząca przednia łączy obie tętnice przednie mózgu.|Die A. communicans anterior verbindet die beiden vorderen Hirnarterien.
+willis.pcom|Tętnice łączące tylne łączą tętnice szyjne wewnętrzne z tylnym krążeniem mózgowym.|Die hinteren Verbindungsarterien verbinden die inneren Halsschlagadern mit dem hinteren Hirnkreislauf.
+cca.ica|Tętnica szyjna wspólna dzieli się na tętnicę szyjną wewnętrzną i zewnętrzną.|Die A. carotis communis teilt sich in die A. carotis interna und die A. carotis externa.
+eca.cca|Tętnica szyjna zewnętrzna zaczyna się w miejscu podziału tętnicy szyjnej wspólnej.|Die A. carotis externa entspringt an der Karotisbifurkation.
+eca.mma|Tętnica oponowa środkowa odchodzi od tętnicy szczękowej, gałęzi tętnicy szyjnej zewnętrznej.|Die A. meningea media entspringt der A. maxillaris, einem Ast der A. carotis externa.
+mma.dura|Tętnica wchodzi przez otwór kolcowy i rozgałęzia się wzdłuż opony twardej czaszki.|Die Arterie tritt durch das Foramen spinosum ein und verzweigt sich entlang der kranialen Dura.
+asa.vertebral|Drobne gałęzie tętnic kręgowych łączą się przy rdzeniu przedłużonym w tętnicę rdzeniową przednią.|Kleine Vertebralisäste vereinigen sich nahe der Medulla oblongata zur A. spinalis anterior.
+asa.cord|Naczynia segmentowe uzupełniają dopływ krwi wzdłuż rdzenia kręgowego.|Segmentale Zuflüsse verstärken die Blutversorgung entlang des Rückenmarks.
+cra.ophthalmic|Tętnica środkowa siatkówki odchodzi od tętnicy ocznej.|Die A. centralis retinae entspringt der A. ophthalmica.
+cra.optic|W drodze do siatkówki tętnica wnika do nerwu wzrokowego.|Auf dem Weg zur Netzhaut tritt die Arterie in den Sehnerv ein.
+m1.ica|Odcinek M1 zaczyna się w miejscu podziału tętnicy szyjnej wewnętrznej.|M1 beginnt an der Aufzweigung der A. carotis interna.
+m1.mca|Początkowy pień biegnie bocznie w kierunku wyspy.|Der proximale Stamm zieht nach lateral zur Insula.
+lenticulo.m1|Wiele bocznych tętnic soczewkowo-prążkowiowych odchodzi od M1.|Viele laterale lentikulostriatale Arterien entspringen dem M1-Segment.
+lenticulo.putamen|Tętnice te zaopatrują znaczną część skorupy i sąsiednią istotę białą.|Diese Arterien versorgen große Teile des Putamens und angrenzende weiße Substanz.
+m2.insula|Gałęzie M2 biegną po wyspie w głębi bruzdy bocznej.|M2-Äste verlaufen im Sulcus lateralis über die Insel.
+m2.m1|Główny podział tętnicy zwykle następuje w pobliżu przejścia M1 w M2.|Die Hauptaufteilung liegt meist nahe dem Übergang von M1 zu M2.
+m3.m2|Gałęzie M3 opuszczają powierzchnię wyspy i biegną wzdłuż wieczek.|M3-Äste verlassen die Inseloberfläche und verlaufen entlang der Opercula.
+m4.m3|Dalsze gałęzie docierają przez bruzdę boczną na wypukłą powierzchnię półkuli.|Distale Äste erreichen durch den Sulcus lateralis die Konvexität.
+m4.angular|Gałąź kątowa zaopatruje tylną część płacika ciemieniowego dolnego.|Der Angularisast versorgt den hinteren Anteil des unteren Scheitelläppchens.
+pericallosal.aca|Dalsza część tętnicy przedniej mózgu biegnie wzdłuż bruzdy ciała modzelowatego.|Die distale A. cerebri anterior folgt dem Sulcus corporis callosi.
+pericallosal.callosum|Drobne gałęzie zaopatrują ciało modzelowate.|Kleine Äste versorgen den Balken.
+callosomarginal.aca|Ta zmienna gałąź zwykle biegnie wzdłuż bruzdy obręczy.|Dieser variable Ast folgt meist dem Sulcus cinguli.
+callosomarginal.paracentral|Gałęzie tej tętnicy mogą docierać do płacika okołośrodkowego.|Äste dieser Arterie können den Lobulus paracentralis erreichen.
+pontine.basilar|Drobne gałęzie przeszywające i okalające odchodzą wzdłuż tętnicy podstawnej.|Kleine perforierende und zirkumferente Äste entspringen entlang der A. basilaris.
+pontine.pons|Gałęzie mostowe zaopatrują brzuszną i boczną część mostu.|Die Brückenäste versorgen den ventralen und lateralen Pons.
+parietooccipital.pca|Ta dalsza gałąź biegnie wzdłuż bruzdy ciemieniowo-potylicznej.|Dieser distale Ast folgt dem Sulcus parietooccipitalis.
+parietooccipital.precuneus|Zaopatruje część przyśrodkowej okolicy ciemieniowej.|Sie versorgt Teile der medialen Parietalregion.
+mcaof.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcaof.orbit|Gałąź ta może zaopatrywać część bocznej kory oczodołowej.|Dieser Ast kann Teile des lateralen Orbitalkortex versorgen.
+mcapf.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcapf.mfg|Gałąź ta może zaopatrywać część bocznej kory przedczołowej.|Dieser Ast kann Teile des lateralen präfrontalen Kortex versorgen.
+mcapre.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcapre.precentral|Gałąź ta może zaopatrywać część kory przy bruździe przedśrodkowej.|Dieser Ast kann Teile der Rinde am Sulcus praecentralis versorgen.
+mcacen.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcacen.central|Gałąź ta może zaopatrywać część kory po obu stronach bruzdy środkowej.|Dieser Ast kann Teile der Rinde beiderseits des Sulcus centralis versorgen.
+mcapost.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcapost.postcentral|Gałąź ta może zaopatrywać część zakrętu zaśrodkowego i sąsiedniej kory ciemieniowej.|Dieser Ast kann Teile des Gyrus postcentralis und der angrenzenden Parietalrinde versorgen.
+mcapar.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcapar.parietal|Gałąź ta może zaopatrywać część bocznej kory ciemieniowej.|Dieser Ast kann Teile des lateralen Parietalkortex versorgen.
+mcapp.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcapp.ipl|Gałąź ta może zaopatrywać część tylno-bocznej kory ciemieniowej.|Dieser Ast kann Teile des hinteren lateralen Parietalkortex versorgen.
+mcaang.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcaang.angular|Gałąź ta może zaopatrywać część zakrętu kątowego i sąsiedniej kory skroniowo-ciemieniowej.|Dieser Ast kann Teile des Gyrus angularis und der angrenzenden temporoparietalen Rinde versorgen.
+mcaat.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcaat.tpole|Gałąź ta może zaopatrywać część bieguna skroniowego i sąsiedniej kory.|Dieser Ast kann Teile des Temporalpols und der angrenzenden Rinde versorgen.
+mcat.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcat.mtg|Gałąź ta może zaopatrywać część bocznej kory skroniowej.|Dieser Ast kann Teile des lateralen Temporalkortex versorgen.
+mcapt.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcapt.stg|Gałąź ta może zaopatrywać część tylno-bocznej kory skroniowej.|Dieser Ast kann Teile des hinteren lateralen Temporalkortex versorgen.
+mcato.m4|Atlas zalicza to naczynie do gałęzi korowych tętnicy środkowej mózgu.|Der Atlas ordnet dieses Gefäß den kortikalen Ästen der A. cerebri media zu.
+mcato.temporal|Gałąź ta może zaopatrywać część kory na bocznym pograniczu skroniowo-potylicznym.|Dieser Ast kann Teile der Rinde am lateralen temporookzipitalen Übergang versorgen.
+sss.transverse|Krew odpływa ku spływowi zatok i zatokom poprzecznym.|Das Blut fließt zum Confluens sinuum und zu den Sinus transversi.
+iss.straight|Zatoka strzałkowa dolna łączy się z żyłą wielką mózgu, tworząc zatokę prostą.|Der Sinus sagittalis inferior vereinigt sich mit der V. magna cerebri zum Sinus rectus.
+straight.transverse|Zatoka prosta odprowadza krew ku tyłowi do spływu zatok.|Der Sinus rectus leitet Blut nach hinten zum Confluens sinuum.
+transverse.sigmoid|Każda zatoka poprzeczna przechodzi w zatokę esowatą.|Jeder Sinus transversus geht in einen Sinus sigmoideus über.
+sigmoid.superpet|Krew z zatoki skalistej górnej odpływa do miejsca przejścia zatoki poprzecznej w esowatą.|Der Sinus petrosus superior mündet am Übergang vom Sinus transversus zum Sinus sigmoideus.
+cavernous.abducens|Nerw odwodzący biegnie wewnątrz zatoki i jest narażony na uszkodzenie.|Der Nervus abducens verläuft im Sinus cavernosus und ist dort besonders gefährdet.
+superpet.cavernous|Zatoka skalista górna odprowadza krew z zatoki jamistej ku połączeniu zatok poprzecznej i esowatej.|Der Sinus petrosus superior führt Blut aus dem Sinus cavernosus zum Übergang von Quer- und Sigmoidsinus.
+inferpet.cavernous|Zatoka skalista dolna zbiera krew z tylnej części zatoki jamistej.|Der Sinus petrosus inferior nimmt Blut aus dem hinteren Sinus cavernosus auf.
+occisinus.transverse|Zatoka potyliczna łączy się ze spływem zatok, a przez niego z zatokami poprzecznymi.|Der Sinus occipitalis ist über das Confluens sinuum mit den Sinus transversi verbunden.
+jugular.sigmoid|W otworze szyjnym zatoka esowata przechodzi w żyłę szyjną wewnętrzną.|Am Foramen jugulare geht der Sinus sigmoideus in die V. jugularis interna über.
+jugular.inferpet|Zatoka skalista dolna zwykle uchodzi do opuszki lub początkowego odcinka żyły szyjnej wewnętrznej.|Der Sinus petrosus inferior mündet meist in den Bulbus oder den Anfangsabschnitt der V. jugularis interna.
+basilarplex.inferpet|Splot podstawny łączy się z zatokami skalistymi dolnymi.|Der Plexus basilaris steht mit den unteren Felsenbeinsinus in Verbindung.
+intercav.cavernous|Poprzeczne połączenia żylne wokół przysadki łączą obie zatoki jamiste.|Quere Venenverbindungen um die Hypophyse verbinden beide Sinus cavernosi.
+sov.cavernous|Żyła oczna górna uchodzi przez szczelinę oczodołową górną do zatoki jamistej.|Die V. ophthalmica superior mündet durch die Fissura orbitalis superior in den Sinus cavernosus.
+iov.sov|Żyła oczna dolna może uchodzić do górnej lub mieć osobny odpływ.|Die untere Augenvene kann in die obere münden oder separat abfließen.
+iov.cavernous|Żyły oczodołu łączą się z zatoką jamistą.|Die Orbitalvenen stehen mit dem Sinus cavernosus in Verbindung.
+central.precentral|Zakręt przedśrodkowy leży tuż przed bruzdą środkową.|Der Gyrus praecentralis liegt direkt vor dem Sulcus centralis.
+central.postcentral|Zakręt zaśrodkowy leży za bruzdą środkową.|Der Gyrus postcentralis liegt hinter dem Sulcus centralis.
+calcarine.v1|Znaczna część pierwszorzędowej kory wzrokowej leży na brzegach bruzdy ostrogowej.|Ein großer Teil der primären Sehrinde liegt an den Ufern des Sulcus calcarinus.
+cingulatesulcus.acc|Bruzda oddziela korę obręczy od sąsiedniej przyśrodkowej kory czołowej.|Die Furche trennt den cingulären Kortex von der angrenzenden medialen Frontalrinde.
+collateral.fusiform|Zakręt wrzecionowaty leży bocznie od bruzdy pobocznej.|Der Gyrus fusiformis liegt lateral des Sulcus collateralis.
+ifs.ifg|Bruzda ogranicza od góry zakręt czołowy dolny.|Die Furche begrenzt die untere Stirnwindung nach oben.
+ips.spl|Płacik ciemieniowy górny leży powyżej bruzdy śródciemieniowej.|Das obere Scheitelläppchen liegt oberhalb des Sulcus intraparietalis.
+posulcus.precuneus|Bruzda ciemieniowo-potyliczna oddziela przedklinek od klina.|Der Sulcus parietooccipitalis trennt den Präcuneus vom Cuneus.
+postsulcus.postcentral|Bruzda wyznacza tylną granicę zakrętu zaśrodkowego.|Die Furche bildet die hintere Grenze des Gyrus postcentralis.
+presulcus.precentral|Bruzda wyznacza przednią granicę zakrętu przedśrodkowego.|Die Furche bildet die vordere Grenze des Gyrus praecentralis.
+sfs.sfg|Zakręt czołowy górny leży powyżej i przyśrodkowo od tej bruzdy.|Die obere Stirnwindung liegt oberhalb und medial dieser Furche.
+sts.stg|Zakręt skroniowy górny stanowi górną granicę bruzdy.|Die obere Schläfenwindung begrenzt die Furche nach oben.
+sylvian.insula|Wyspa leży w głębi bruzdy bocznej.|Die Insel liegt in der Tiefe des Sulcus lateralis.
+sylvian.mca|Tętnica środkowa mózgu biegnie w bruździe bocznej.|Die A. cerebri media verläuft im Sulcus lateralis.
+falx.sss|Zatoka strzałkowa górna biegnie wzdłuż przyczepionego brzegu sierpa mózgu.|Der Sinus sagittalis superior verläuft am befestigten Rand der Falx cerebri.
+falx.iss|Zatoka strzałkowa dolna biegnie wzdłuż wolnego brzegu sierpa mózgu.|Der Sinus sagittalis inferior verläuft am freien Rand der Falx cerebri.
+tentorium.straight|Zatoka prosta biegnie wzdłuż połączenia sierpa mózgu z namiotem móżdżku.|Der Sinus rectus folgt der Verbindung von Falx cerebri und Tentorium cerebelli.
+tentorium.midbrain|Wcięcie namiotu otacza śródmózgowie.|Die Incisura tentorii umgibt das Mittelhirn.
+dura.cauda|W dolnej części worka oponowego korzenie lędźwiowe i krzyżowe leżą w zbiorniku lędźwiowym.|Im unteren Duralsack liegen lumbale und sakrale Wurzeln in der Lumbalzisterne.
+`
