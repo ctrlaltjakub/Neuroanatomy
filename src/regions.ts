@@ -1,6 +1,8 @@
 // Each row partitions the original MRI or Z-Anatomy parent surface. A
 // Brodmann landmark is a study aid, not a second anatomical segmentation.
+import {mapRegions,mapPins} from './maps.ts'
 export const regionRows:Record<string,string>={
+ ...mapRegions,
  frontal:'precentral sfg mfg ifg orbit rectus fpole',
  parietal:'postcentral spl smg angular precuneus',
  temporal:'stg heschl mtg itg fusiform tpole para ambiens',
@@ -19,6 +21,7 @@ export const regionRows:Record<string,string>={
  m4:'mcaof mcapf mcapre mcacen mcapost mcapar mcapp mcaang mcaat mcat mcapt mcato'
 }
 export const regionPins:Record<string,string>={
+ ...mapPins,
  m4:'mcapf mcacen mcapp mcaang mcaat mcapt',frontal:'precentral sfg mfg ifg fpole',temporal:'stg heschl mtg itg tpole',
  thalamus:'va vl vpl lgn anterior pulvinar',cerebellum:'cbant cbpost nodulus cbx',cbpost:'cbvi crus1 crus2 cbviiia cbix'
 }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {acceleratedRaycast,computeBoundsTree} from 'three-mesh-bvh'
 import {contextFor,contextTint,localIds,focusColor,siblings} from './context'
 import {citKeys,regionViews,binary,byId,meshEntry,surface,membersByMesh,memberColor,type Entry} from './atlas'
+import mapSides from './mapSides.json' with {type:'json'}
 import {unpack} from './geometry'
 
 export const views:Record<string,[number,number]>={
@@ -17,6 +18,7 @@ const landmarkChange=(e:Entry)=>e.group==='sulci'||e.group==='gyri'||e.group==='
 const layerOf=(e:Entry)=>{
  if(e.group==='cerebellar'&&e.id!=='cerebellum'&&e.ids[0]<10000)return 'deep'
  if(['superiorcol','inferiorcol','cuneus','v1','precuneus','paracentral','lingual','heschl','insular','limen','red','dentate','deepcb','cbwhite'].includes(e.id))return 'deep'
+ if(e.ids[0]>=40000)return 'maps'
  if(e.ids[0]>=30000)return 'subcortex'
  if(e.ids[0]>=20000)return e.group==='veins'?'veins':'arterial'
  if(e.ids[0]>=10000)return e.group
@@ -88,6 +90,7 @@ function material(rearPlane:T.Vector4){
 const defaultOpt:Options={item:byId.frontal,layer:'auto',half:'Both',isolate:false,labels:true,dark:false}
 type Mesh=T.Mesh<T.BufferGeometry,T.ShaderMaterial>
 const side=(key:number,g:T.BufferGeometry)=>{
+ if(key>=40000)return (mapSides as Record<number,string>)[key]??'Both'
  if(key>=1000&&key<3000)return key<2000?'Left':'Right'
  const {min,max}=g.boundingBox!
  return min.z>=-0.03?'Left':max.z<=.03?'Right':'Both'
@@ -173,7 +176,7 @@ export class Viewer{
   const memberMap=group?membersByMesh(item):null
   const activeIds=options.detail&&item.extra?item.extra:item.ids
   const next=group?'group':layer==='auto'?layerOf(item):layer
-  const bank=layer!=='auto'?'brain':activeIds[0]>=30000?'subcortex':activeIds[0]>=10000?'systems':'brain'
+  const bank=layer!=='auto'?'brain':activeIds[0]>=40000?'maps':activeIds[0]>=30000?'subcortex':activeIds[0]>=10000?'systems':'brain'
   const prev=this.options
   const refit=prev.half!==half||prev.detail!==options.detail||isolate!==prev.isolate||prev.layer!==layer||this.layer!==next||prev.item!==item&& (isolate||next!=='surface'||landmarkChange(item))
   this.options=options
@@ -255,6 +258,13 @@ export class Viewer{
      if(['cord','tracts'].includes(next)&&key===10321)visible=true
      ghost=true
     }
+    if(bank==='maps'&&!sel){
+     // The Harvard-Oxford outline provides orientation in the 1 mm MNI
+     // frame. Keep independent parcellations out of one another's selection.
+     const outline=key>43000&&key<43100||key===44008
+     visible=!isolate&&(!!nearby||outline)
+     ghost=true
+    }
     if(!visible)continue
     let mesh=this.meshes.get(key)
     if(!mesh){
@@ -278,13 +288,14 @@ export class Viewer{
     if(ghost&&!nearby&&!(context&&match&&['arterial','veins'].includes(next)))tint.setRGB(.53,.65,.71)
     const internalAlpha=internal&&sel
     const relative=!!nearby||ghost&&context&&match&&bank==='systems'&&['arterial','veins'].includes(next)
-    const backgroundAlpha=bank==='brain'?.009:match?.072:.022
+    const backgroundAlpha=bank==='brain'||bank==='maps'?.009:match?.072:.022
     // Cortical context is composed of many folds, with potentially several
     // layers per ray. Thin branches and individual nuclei need stronger color.
-    const corticalPartner=!!nearby&&key>=1000&&key<=2035
+    const corticalPartner=!!nearby&&(key>=1000&&key<=2035||bank==='maps')
     const rearOpacity=adjacent ? .48
       : nearby ? (corticalPartner ? .38 : .73)
       : relative ? .57
+      : bank==='maps' ? .078
       : bank==='brain' ? .105
       : match ? .36 : .155
     u.rearAlpha.value=ghost?Math.min(.94,rearOpacity*(options.opacity??1)):0
@@ -333,9 +344,13 @@ export class Viewer{
     }
     this.zoom=1;this.pan.set(0,0,0)
     if(group)this.span*=1.22
+    if(bank==='maps'&&!group)this.span=Math.max(15,this.span+5)
     if(mainSurface&&!isolate){this.center.set(0,4,0);this.span=210}
     if(prev.item!==item||prev.layer!==layer||prev.detail!==options.detail){
      if(this.pairFit)this.setView('Left lateral')
+     else if(bank==='maps'&&half==='Both'&&['motor','secondarymotor','regions-motor','regions-secondarymotor','group-motorareas','regions-sensorymotor'].includes(item.id)){
+      this.az=-.18;this.el=.81;this.viewSide=1
+     }
      else if(bank==='systems')this.setView(next==='arterial'||activeIds[0]>=20000&&activeIds[0]<20600&&item.group!=='veins'?'Inferior':item.group==='veins'||item.group==='meninges'?'Left lateral':'Anterior')
      else if(['fusiform','rectus','orbit','collateral','lingual','itg'].includes(item.id))this.setView('Inferior')
      else this.setView(half==='Right'?'Right lateral':'Left lateral')
@@ -352,7 +367,24 @@ export class Viewer{
   ;[this.az,this.el]=views[view];this.pan.set(0,0,0);this.schedule()
  }
  reset=()=>{this.zoom=1;this.setView(this.options.half==='Right'?'Right lateral':'Left lateral')}
- scaleBy=(amount:number)=>{this.zoom=T.MathUtils.clamp(this.zoom*amount,.45,35);this.schedule()}
+ scaleBy=(amount:number)=>{
+  // No anatomical minimum. Guard only against singular projection matrices
+  // (notably when both touch points coincide during a pinch).
+  if(!Number.isFinite(amount)||amount<=0)return
+  this.zoom=T.MathUtils.clamp(this.zoom*amount,1e-9,35)
+  this.schedule()
+ }
+ fitContext=()=>{
+  const all=new T.Box3()
+  for(const m of this.meshes.values())if(m.visible)all.union(m.geometry.boundingBox!)
+  if(all.isEmpty())return
+  const projected=all.clone().applyMatrix4(this.camera.matrixWorldInverse)
+  const span=projected.getSize(v()),delta=all.getCenter(v()).sub(this.center)
+  this.pan.x=delta.dot(v().setFromMatrixColumn(this.camera.matrixWorld,0))
+  this.pan.y=delta.dot(v().setFromMatrixColumn(this.camera.matrixWorld,1))
+  const fit=Math.min(this.width*.85/Math.max(.001,span.x),this.height*.69/Math.max(.001,span.y))
+  this.scaleBy(fit/this.scale)
+ }
  schedule=()=>{if(!this.handle)this.handle=requestAnimationFrame(()=>{this.handle=0;this.draw()})}
  draw(){
   const {width:w,height:h,camera:cam,options:o}=this
@@ -587,7 +619,7 @@ export class Viewer{
   this.schedule()
  }
  block=(e:Event)=>e.preventDefault()
- wheel=(e:WheelEvent)=>{e.preventDefault();this.scaleBy(Math.exp(-e.deltaY*.0016))}
+ wheel=(e:WheelEvent)=>{e.preventDefault();this.scaleBy(Math.exp(-e.deltaY*(e.deltaMode===1?.036:e.deltaMode===2?.5:.0016)))}
  down=(e:PointerEvent)=>{
   this.canvas.setPointerCapture(e.pointerId)
   this.start={x:e.clientX,y:e.clientY,moved:this.pointers.size>0}

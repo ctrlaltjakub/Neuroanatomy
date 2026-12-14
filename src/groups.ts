@@ -1,3 +1,4 @@
+import {mappedCollections} from './mappedData.ts'
 // Display names are translated in lang.ts. Each group has its own overview,
 // clinical context, representative plates and a short list of 3D label targets.
 export const groupNotes=`
@@ -21,4 +22,4 @@ arteries|Arteriae cerebri|aca mca pca basilar vertebral ica|Circle 516|The inter
 veins|Sinus durae matris|sss straight transverse sigmoid cavernous|568 567|Dural venous channels collect blood from cerebral veins and drain mainly toward the internal jugular veins.|Zatoki opony twardej odprowadzają krew z żył mózgu głównie do żył szyjnych wewnętrznych.|Durale Blutleiter sammeln Blut aus Hirnvenen und leiten es vorwiegend zu den inneren Drosselvenen.
 sulci|Sulci cerebri|central ips sts calcarine|726 727|Sulci are grooves between gyri. They are useful landmarks for comparing the positions of cortical regions.|Bruzdy między zakrętami są punktami orientacyjnymi ułatwiającymi lokalizację obszarów kory.|Furchen zwischen den Windungen dienen als Orientierung für die Lage der Kortexareale.
 meninges|Meninges|falx tentorium dura|1316 769|These dural reflections and the spinal dural sac are parts of the outermost meningeal layer. The arachnoid and pia are illustrated in the figures.|Te fałdy i worek oponowy należą do opony twardej. Pajęczynówkę i oponę miękką pokazano na rycinach.|Die dargestellten Falten und der Duralsack gehören zur harten Hirnhaut. Arachnoidea und Pia sind auf den Abbildungen zu sehen.
-`
+`+mappedCollections

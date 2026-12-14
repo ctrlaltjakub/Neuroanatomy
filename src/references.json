@@ -568,5 +568,40 @@
     "title": "Anatomical and functional atlases of the cerebellum",
     "url": "https://www.diedrichsenlab.org/imaging/atlasPackage.htm",
     "author": "Diedrichsen Lab · Western University"
+  },
+  "hmat": {
+    "title": "Human Motor Area Template · 1 mm MNI",
+    "url": "https://github.com/LRNLabUF/HMAT",
+    "author": "LRN Lab, University of Florida"
+  },
+  "mayka": {
+    "title": "Three-dimensional locations and boundaries of motor and premotor cortices as defined by functional brain imaging",
+    "url": "https://doi.org/10.1016/j.neuroimage.2006.02.004",
+    "author": "Mayka et al. · NeuroImage, 2006"
+  },
+  "julich": {
+    "title": "Jülich histological atlas · maximum probability, 25%",
+    "url": "https://neurovault.org/images/1390/",
+    "author": "Eickhoff et al. · NeuroVault 263"
+  },
+  "jhu": {
+    "title": "JHU ICBM-DTI-81 white matter labels",
+    "url": "https://neurovault.org/images/1401/",
+    "author": "Mori et al. · NeuroVault 264"
+  },
+  "tractmap": {
+    "title": "JHU probabilistic tract atlas · maximum probability, 25%",
+    "url": "https://neurovault.org/images/1403/",
+    "author": "Wakana et al., Hua et al. · NeuroVault 264"
+  },
+  "hox": {
+    "title": "Harvard-Oxford cortical and subcortical atlases",
+    "url": "https://neurovault.org/collections/262/",
+    "author": "NeuroVault 262"
+  },
+  "tal": {
+    "title": "Talairach labels mapped into MNI space",
+    "url": "https://neurovault.org/images/1557/",
+    "author": "Lancaster et al. · NeuroVault 291"
   }
 }

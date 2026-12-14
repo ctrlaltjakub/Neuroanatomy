@@ -1,0 +1,52 @@
+Selected reference-space surface models for NeuroAtlas
+
+These educational meshes are derived from published maps in a common 1 mm
+MNI grid. Scripts/maps.py records the source URLs and SHA-256 checksums.
+We grouped bilateral regions, extracted smoothed isosurfaces, reduced the
+triangle counts, and reoriented coordinates for the viewer. Do not treat
+group estimates as individual boundaries. The atlases use different samples,
+criteria, and levels of detail. The faint Harvard-Oxford context provides
+orientation only. No subject-specific MRI alignment is implied.
+
+Human Motor Area Template (HMAT)
+Mayka MA, Corcos DM, Leurgans SE, Vaillancourt DE (2006). Three-dimensional
+locations and boundaries of motor and premotor cortices as defined by
+functional brain imaging: a meta-analysis. NeuroImage 31(4), 1453–1474.
+https://doi.org/10.1016/j.neuroimage.2006.02.004
+https://github.com/LRNLabUF/HMAT/tree/929e2da601b1476a4b192c7e5b6a472d87a10f3a
+The authors request citation for publication. The display is a derived 3D
+visualization. The original NIfTI is available from the authors.
+The primary motor region comprises HMAT M1. The secondary grouping here
+contains PMd, PMv, SMA and pre-SMA. S1 provides a separate sensory reference.
+
+The NeuroVault records below list CC0 1.0 for the deposited maps.
+https://creativecommons.org/publicdomain/zero/1.0/
+The HMAT is a separate source. The NeuroVault designation does not cover it.
+
+Jülich histological atlas, maximum probability, threshold 25%, 1 mm
+Eickhoff et al., NeuroImage 25 (2005), 32 (2006), 36 (2007)
+https://neurovault.org/images/1390/
+https://neurovault.org/collections/263/
+
+JHU-ICBM-DTI-81 labels and JHU tract probability atlas (maximum probability,
+threshold 25%), 1 mm. Mori et al., MRI Atlas of Human White Matter, 2005.
+Wakana et al., NeuroImage 36 (2007). Hua et al., NeuroImage 39 (2008).
+https://neurovault.org/images/1401/
+https://neurovault.org/images/1403/
+Tract territories are approximate volumes. They do not reconstruct individual
+fiber trajectories or specify synaptic connectivity.
+
+Harvard-Oxford cortical and subcortical structural atlases, maximum
+probability, threshold 25%, 1 mm. Makris et al., Frazier et al., Desikan et
+al. and Goldstein et al. See https://neurovault.org/collections/262/
+https://neurovault.org/images/1705/
+https://neurovault.org/images/1700/
+Bilateral cortical labels are split at the midline for side controls.
+
+Talairach labels mapped into MNI space. Lancaster et al., Automated
+Talairach Atlas labels for functional brain mapping. Human Brain Mapping
+10 (2000), 120–131. Talairach & Tournoux, 1988.
+https://neurovault.org/images/1557/
+https://neurovault.org/collections/291/
+The same Brodmann label across multiple gyri has been combined by side.
+These historical approximations have gaps and may be discontinuous.

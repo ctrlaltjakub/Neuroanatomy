@@ -1,6 +1,7 @@
 import {createContext,useContext} from 'react'
-import {notes,captions,relationshipNotes} from './locales'
-import {byId,byGroup,plates} from './atlas'
+import {mappedLabels} from './mappedData.ts'
+import {notes,captions,relationshipNotes} from './locales.ts'
+import {byId,byGroup,plates} from './atlas.ts'
 export type Lang='en'|'pl'|'de'
 export const LangContext=createContext<Lang>('en')
 const groupText=`lobes|Kresomózgowie|Großhirn
@@ -37,7 +38,7 @@ function read(source:string){
  }))
 }
 export const relationshipMap=read(relationshipNotes)
-export const noteMap=read(notes),figureMap=read(captions),groupMap=read(groupText)
+export const noteMap=read(notes),figureMap=read(captions),groupMap=read(groupText+"\n"+mappedLabels)
 export const useLang=()=>{
  const lang=useContext(LangContext)
  const index=lang==='pl'?0:lang==='de'?1:-1

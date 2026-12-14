@@ -1,10 +1,11 @@
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useEffect,useRef,useState,useMemo} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Box,Layers3,Waypoints,BookOpen,Bookmark,Sun,Moon,ChevronDown,ChevronRight,ChevronLeft,Search,PanelLeftClose,Share2,Check,Info,ArrowUpRight,Expand,X,Menu,Library,Globe2,ScanLine,Brain,Activity,Stethoscope,MoveRight,ArrowDown,Link2,ZoomIn,ZoomOut,RotateCcw,ExternalLink,ArrowRight,Languages} from 'lucide-react'
-import {landmarks,byPart,type Landmark} from './landmarks'
-import {areas,aliases} from './regions'
-import {parents,regionViews,collections,collectionOf,memberColor,entries,byId,byGroup,groups,findEntries,plates,references,type Entry} from './atlas'
-import {LangContext,useLang,noteMap,relationshipMap,groupMap,type Lang} from './lang'
+import {landmarks,byPart} from './landmarks'
+import {areas} from './regions'
+import {parents,regionViews,collections,collectionOf,memberColor,entries,byId,byGroup,groups,plates,references,type Entry} from './atlas'
+import {LangContext,useLang,noteMap,relationshipMap,type Lang} from './lang'
+import {lookup,type Target,type SearchHit} from './search'
 import {Stage} from './Stage'
 import {Mri} from './Mri'
 import {Illustration} from './Illustration'
@@ -39,6 +40,7 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  const viaGroup=from&&byId[from]?.members?.includes(item.id)?from:''
  const parent=parents[item.id]?.includes(from)?from:parents[item.id]?.[0]
  const inRegions=!!regionView&&panel==='regions'
+ const showMap=!!regionView&&item.ids[0]>=40000
  const [modal,open]=useState<Modal>(''),[language,setLanguage]=useState(false)
  const [side,setSide]=useState(true),[drawer,setDrawer]=useState(false),[full,setFull]=useState(false)
  const [mode,setMode]=useState(initial.get('view')==='mri'?'mri':'atlas')
@@ -73,15 +75,19 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  const buttons=<><button className="saveLink" title={bookmarks} aria-label={bookmarks} onClick={()=>open('saved')}><Bookmark/>{bookmarks}{saved.length>0&&<b>{saved.length}</b>}</button></>
  const local=lang==='en'||allText?null:noteMap[item.id]
  const offset=lang==='pl'?2:5
- const norm=(s:string)=>s.toLowerCase().replace(/\b(?:brodmann(?:'s)? area|ba)\s*(?=\d)/g,'ba ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replaceAll('ß','ss')
- const term=norm(search.trim())
- const foundGroups=term?collections.filter(e=>norm([e.name,e.alt,aliases[e.id],...groupMap[e.group]].join(' ')).includes(term)):[]
- const foundItems=term?entries.filter(e=>norm([e.name,e.alt,aliases[e.id],areas[e.id],...(noteMap[e.id]?.slice(0,2)??[])].join(' ')).includes(term)):[]
- const matches=(e:Entry)=>[e.name,e.alt,...(e.alt.split(' · ')),...(areas[e.id]??'').split(' · '),...(e.members?groupMap[e.group]:noteMap[e.id]?.slice(0,2)??[])].some(label=>norm(label)===term)
- const searchRows=term?Array.from(new Set([...foundGroups.filter(matches),...foundItems.filter(matches),...foundGroups,...foundItems,...(lang==='en'?[]:entries.filter(e=>norm(noteMap[e.id].slice(offset,offset+3).join(' ')).includes(term))),...findEntries(search),...foundGroups.flatMap(g=>g.members!.map(k=>byId[k]))])):[]
- const exact=(e:Landmark)=>[...e.names,...e.aliases.split(' ').filter(a=>/^[A-Z0-9]{2,}$/.test(a))].some(n=>norm(n)===term)
- const parts=term.length<2?[]:landmarks.filter(e=>norm([...e.names,e.aliases].join(' ')).includes(term))
- const searchHits:(Entry|Landmark)[]=[...searchRows.filter(matches),...parts.filter(exact),...searchRows.filter(e=>!matches(e)&&e.members),...parts.filter(e=>!exact(e)),...searchRows.filter(e=>!matches(e)&&!e.members)]
+ const searchHits=useMemo(()=>lookup(search),[search])
+ const [highlighted,setHighlighted]=useState(0)
+ const results=useRef<HTMLDivElement>(null)
+ useEffect(()=>{setHighlighted(0);results.current?.parentElement?.scrollTo(0,0)},[search])
+ function moveResult(e:React.KeyboardEvent<HTMLInputElement>){
+  if(e.nativeEvent.isComposing||!searchHits.length)return
+  if(e.key==='Enter'){e.preventDefault();openHit(searchHits[highlighted]?.target??searchHits[0].target);return}
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return
+  e.preventDefault()
+  const i=(highlighted+(e.key==='ArrowDown'?1:-1)+searchHits.length)%searchHits.length
+  setHighlighted(i)
+  results.current?.children[i]?.scrollIntoView({block:'nearest'})
+ }
  const link=new URL(location.href)
  link.search='';link.searchParams.set('id',item.id);if(part)link.searchParams.set('part',part.key);if(lang!=='en')link.searchParams.set('lang',lang);if(mode==='mri')link.searchParams.set('view','mri');else if(inRegions)link.searchParams.set('view','regions')
  const plate=plates[figure]
@@ -121,7 +127,7 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  function pick(id:string,preserve=false){
   if(!byId[id])return
   const e=byId[id]
-  setPart('');setFrom(inRegions||item.members?.includes(id)?item.id:'');setItem(e);setPanel('overview');query('');setDrawer(false);open('');setSheet(1)
+  setPart('');setFrom(inRegions||showMap||item.members?.includes(id)?item.id:'');setItem(e);setPanel('overview');query('');setDrawer(false);open('');setSheet(1)
   expand([e.group])
   if(!preserve)setPath(-1)
   if(mode==='mri'&&(e.ids[0]>=5000||e.members))setMode('atlas')
@@ -130,7 +136,9 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
   if(item.id!==id)pick(id)
   setPart('');setMode('atlas');setPanel('regions');setSheet(1);setFull(false)
  }
- function openHit(hit:Entry|Landmark){
+ function openHit(hit:Target){
+  if('path' in hit){walk(hit.path,0);return}
+  if('figure' in hit){setDrawer(false);show(hit.figure);return}
   if('key' in hit){
    visit(hit.parent);setPart(hit.key);setMode('atlas')
    scroller.current?.scrollTo(0,0)
@@ -148,7 +156,19 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  }
  const iconPanel=(name:string,icon:React.ReactNode,fn:()=>void)=><button className="icon" title={name} aria-label={name} onClick={fn}>{icon}</button>
  const row=(e:Entry)=>e.members?<button className="groupRow" key={e.id} onClick={()=>visit(e.id)}><Illustration id={e.group}/><span><strong>{name(e.id)}</strong><small>{groupTitle} · {e.members.length} {structures.toLowerCase()}</small></span><ChevronRight size={15}/></button>:<button key={e.id} className={'row '+(item===e?'selected':'')} aria-current={item===e?'true':undefined} onClick={()=>visit(e.id)}><i style={{background:e.color}}/><span>{name(e.id)}</span>{saved.includes(e.id)&&<Bookmark size={13} fill="currentColor"/>}</button>
- const searchHit=(hit:Entry|Landmark)=>'key' in hit?<button key={'find-'+hit.key} className="partRow" onClick={()=>openHit(hit)}><Layers3/><span>{hit.names[ln]}<small>{locator} · {name(hit.parent)}</small></span><ChevronRight size={15}/></button>:row(hit)
+ const searchHit=({target:hit,hint,field}:SearchHit,i:number)=>{
+  const props={className:'searchRow '+(i===highlighted?'matchKey ':''),id:'match-'+i,onClick:()=>openHit(hit)}
+  if('path' in hit)return <button {...props} key={'path-'+hit.path}><Waypoints/><span>{pathways[hit.path][ln]}<small>{routes}</small></span><ChevronRight/></button>
+  if('figure' in hit)return <button {...props} key={'figure-'+hit.figure}><BookOpen/><span>{fig(hit.figure)}<small>{library}</small></span><ChevronRight/></button>
+  if('key' in hit)return <button {...props} key={'find-'+hit.key} className={props.className+' partRow'}><Layers3/><span>{hit.names[ln]}<small>{locator} · {name(hit.parent)}</small></span><ChevronRight/></button>
+  const category=hit.members?groupTitle+' · '+hit.members.length+' '+structures.toLowerCase():group(hit.group)
+  const why=field==='similar'?t('Similar spelling','Podobna pisownia','Ähnliche Schreibweise'):field==='clinical'?tabs[3][1]:field==='links'?tabs[2][1]:field==='function'?t('Function','Funkcja','Funktion'):''
+  const extra=hint&&hint!==name(hit.id)&&hint.length<44?hint:''
+  return <button {...props} key={hit.id} className={props.className+(hit.members?' groupRow':' row')}>
+   {hit.members?<Illustration id={hit.group}/>:<i style={{background:hit.color}}/>}
+   <span>{name(hit.id)}<small>{why||extra||category}{(why||extra)&&!hit.members?' · '+category:''}</small></span><ChevronRight/>
+  </button>
+ }
  const thumb=(k:string)=><button key={k} className="plate" onClick={()=>show(k)} title={fig(k)}><img loading="lazy" src={plates[k].file} alt={fig(k)}/><span><Expand size={14}/></span></button>
  const languagePicker=<div className="lang">
    <button aria-label={t('Language','Język','Sprache')+' '+lang.toUpperCase()} onClick={()=>setLanguage(!language)} aria-expanded={language}><Globe2/><strong>{lang.toUpperCase()}</strong><ChevronDown size={14}/></button>
@@ -165,9 +185,9 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
    {drawer&&<div className="shade" onClick={()=>setDrawer(false)}/>}
    <aside ref={drawerBox} className={'index '+(drawer?'open':'')} aria-label={structures}>
     <div className="indexTitle"><h2>{structures}</h2>{iconPanel(t('Hide structures','Ukryj struktury','Strukturen ausblenden'),<PanelLeftClose/>,()=>{setDrawer(false);setSide(false)})}</div>
-    <div className="finder"><Search/><input ref={input} placeholder={t('Search the atlas…','Szukaj w atlasie…','Atlas durchsuchen…')} aria-label={structures} value={search} onKeyDown={e=>{if(e.key==='Enter'&&searchHits[0])openHit(searchHits[0])}} onChange={e=>query(e.target.value)}/>{search?<button aria-label={close} onClick={()=>query('')}><X/></button>:<kbd>/</kbd>}</div>
+    <div className="finder"><Search/><input ref={input} placeholder={t('Search the atlas…','Szukaj w atlasie…','Atlas durchsuchen…')} aria-label={structures} value={search} onKeyDown={moveResult} aria-controls={searchHits.length?'matches':undefined} aria-activedescendant={searchHits.length?'match-'+highlighted:undefined} onChange={e=>query(e.target.value)}/>{search?<button aria-label={close} onClick={()=>query('')}><X/></button>:<kbd>/</kbd>}</div>
     <div className="tree">
-     {search.trim()?<div className="found">{searchHits.length?searchHits.map(searchHit):<p>{t('No matching structures','Nie znaleziono struktur','Keine passenden Strukturen')}</p>}</div>:groups.map(g=><div key={g.id} className="branch">
+     {search.trim()?<div className="found" ref={results} id="matches">{searchHits.length?searchHits.map(searchHit):<p>{t('No matching structures','Nie znaleziono struktur','Keine passenden Strukturen')}</p>}</div>:groups.map(g=><div key={g.id} className="branch">
       <div className={'parent '+(isGroup&&item.group===g.id?'chosen':'')}>
        <button className="openGroup" onClick={()=>visit(collectionOf(g.items[0]).id)} title={t('View whole group','Pokaż całą grupę','Ganze Gruppe anzeigen')+' · '+group(g.id)}>
         <Illustration id={g.id}/><span>{group(g.id)}</span><small>{collectionOf(g.items[0]).members?.length}</small>
@@ -180,7 +200,7 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
     <button className="about" onClick={()=>open('about')}><Info/>{help}</button>
    </aside>
    <main className={path!==-1?'walking':''}>
-    {mode==='atlas'?<Stage item={inRegions?regionView:item} pick={pick} side={side} dark={dark} full={full} setFull={()=>setFull(!full)} openMenu={()=>{setFull(false);setSide(true)}} toMRI={()=>switchMode('mri')}/>:<>
+    {mode==='atlas'?<Stage item={(showMap||inRegions)?regionView:item} pick={pick} side={side} dark={dark} full={full} setFull={()=>setFull(!full)} openMenu={()=>{setFull(false);setSide(true)}} toMRI={()=>switchMode('mri')}/>:<>
     <Mri item={item} pick={pick}/><button className="return float" onClick={()=>switchMode('atlas')}><Box/>{front}</button></>}
     {path!==-1&&<div className="walkingBar"><button aria-label={back} disabled={!step} onClick={()=>walk(path,step-1)}><ChevronLeft/></button><button onClick={()=>open('pathways')}><Waypoints/>{stepName} <small>{step+1}/{slots.length}</small></button><button aria-label={t('Next','Dalej','Weiter')} disabled={step===slots.length-1} onClick={()=>walk(path,step+1)}><ChevronRight/></button><button aria-label={close} onClick={()=>setPath(-1)}><X/></button></div>}
    </main>
@@ -219,8 +239,9 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
       <div className="memberList">{item.members!.map(id=><button key={id} onClick={()=>visit(id)}><i style={{background:memberColor(item,id)}}/>{name(id)}<ChevronRight size={14}/></button>)}</div>
      </>}
      {panel==='overview'&&!isGroup&&<>
-      <p className="intro">{local?local[offset]:item.text}</p>
-      {regionView&&<button className="explore" onClick={()=>explore(item.id)}><Layers3/>{item.id==='thalamus'?t('Explore thalamic regions','Podział wzgórza','Thalamusgebiete'):t('Explore regions','Zobacz obszary','Areale ansehen')}<small>{regionView.members!.length}</small><ChevronRight size={15}/></button>}
+      {showMap&&<div className="mapKey">{regionView.members!.map(id=><button key={id} onClick={()=>visit(id)}><i style={{background:memberColor(regionView,id)}}/>{name(id)}<ChevronRight/></button>)}</div>}
+      {(local?local[offset]:item.text).split('¶').map((p,i)=><p key={i} className="intro">{p}</p>)}
+      {regionView&&!showMap&&<button className="explore" onClick={()=>explore(item.id)}><Layers3/>{item.id==='thalamus'?t('Explore thalamic regions','Podział wzgórza','Thalamusgebiete'):t('Explore regions','Zobacz obszary','Areale ansehen')}<small>{regionView.members!.length}</small><ChevronRight size={15}/></button>}
       <h3><Activity/>{t('Key functions','Główne funkcje','Funktionen')}</h3>
       <ul className="functions">{(local?local[offset+1].split('/'):item.tasks).map((text:string)=><li key={text}>{text}</li>)}</ul>
       {inside.length>0&&<div className="inside">
@@ -277,6 +298,8 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
      <a href="/models/Z-ANATOMY.txt" target="_blank">Z-Anatomy · Lluís Vinent Juanico · CC BY-SA 4.0<ExternalLink/></a>
      <a target="_blank" rel="noreferrer" href="https://neurovault.org/collections/3145/">CIT168 · Pauli, Nili &amp; Tyszka · NeuroVault 3145<ExternalLink/></a>
      <a target="_blank" rel="noreferrer" href="/models/CIT168.txt">CIT168 · MNI152 · 50% · CC0<ExternalLink/></a>
+     <p>{t('The MNI maps show group estimates from independent functional, histological and anatomical studies. The faint Harvard-Oxford context is a spatial reference. Boundaries differ between atlases.','Mapy MNI przedstawiają zbiorcze wyniki niezależnych badań czynnościowych, histologicznych i anatomicznych. Tło Harvard-Oxford ułatwia orientację. Granice w atlasach różnią się.','Die MNI-Karten zeigen Gruppenbefunde aus funktionellen, histologischen und anatomischen Studien. Der Harvard-Oxford-Hintergrund dient der Orientierung. Atlasgrenzen variieren.')}</p>
+     <a target="_blank" rel="noreferrer" href="/models/MAPS.txt">HMAT · Mayka et al. · Jülich · JHU · Harvard-Oxford · Talairach<ExternalLink/></a>
      <a href="https://github.com/ctrlaltjakub/Neuroanatomy" target="_blank" rel="noreferrer">GitHub · NeuroAtlas<ExternalLink/></a>
     </div>}
    </div></div>

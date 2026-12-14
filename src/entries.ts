@@ -1,3 +1,4 @@
+import {mappedEntries} from './mappedData.ts'
 // Fields: key, name, alternate name, mesh references, location, functions,
 // related entries and their relationship, possible consequences, figures, further reading.
 export const raw = `
@@ -306,4 +307,4 @@ sylvian|Lateral sulcus|Sylvian fissure · fissura Sylvii|z44 z66 z70 z81 z143 z1
 falx|Falx cerebri|Cerebral dural fold|z4|A sickle-shaped reflection of meningeal dura extends into the longitudinal fissure between the hemispheres.|Partial partition between cerebral hemispheres/Support for venous sinuses|sss:The superior sagittal sinus lies along the attached border./iss:The inferior sagittal sinus follows the free edge.|The fold itself has no neural deficit. A mass displacing the cingulate region beneath it may compress the anterior cerebral artery.|769 568|
 tentorium|Tentorium cerebelli|Cerebellar tentorium|z3 z5|This dural shelf separates the occipital lobes from the cerebellum. The midbrain passes through the tentorial opening.|Compartmental support/Venous sinus attachments|straight:The straight sinus follows the falx–tentorium junction./midbrain:The tentorial notch surrounds the midbrain.|Displacement of the medial temporal lobe across its edge may compress the third nerve or midbrain, causing pupil dilation and impaired consciousness.|568 720|
 dura|Spinal dura mater|Dura mater spinalis|z6|A tough membrane continues from the cranial dura at the foramen magnum and forms the dural sac, typically extending to S2.|Protection of cord and roots/Containment of the spinal meninges|cauda:The lower sac surrounds lumbar and sacral roots in the lumbar cistern.|A dural tear with CSF leakage can cause a headache that worsens upright and improves when lying down.|1316 663|r-spinal-cord
-`
+`+mappedEntries

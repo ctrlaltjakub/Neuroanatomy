@@ -1,0 +1,46 @@
+import {test,expect} from '@playwright/test'
+
+test('motor cortex search opens the hierarchy, including individual medial and lateral fields',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('/')
+ await page.locator('.listMobile').click()
+ const search=page.locator('.finder input')
+ for(const term of ['motorcortex','motorkortex','motor cortex','kora ruchowa','Motorischer Kortex']){
+  await search.fill(term)
+  await expect(page.locator('#match-0')).toContainText('Motor cortex')
+ }
+ await search.press('Enter')
+ await expect(page.locator('h1')).toHaveText('Motor cortex')
+ await expect(page.locator('.markers .tag')).toHaveCount(2)
+ await page.locator('.mapKey button').filter({hasText:'Secondary motor'}).click()
+ await expect(page.locator('.mapKey button')).toHaveCount(4)
+ await expect(page.locator('.markers .tag')).toHaveCount(4)
+ await page.locator('.mapKey button').filter({hasText:'Supplementary motor area'}).first().click()
+ await expect(page.locator('h1')).toHaveText('Supplementary motor area')
+ await expect(page.locator('.tag.active')).toHaveText('Supplementary motor area')
+ await page.locator('.tabs [data-panel=clinical]').click()
+ await expect(page.locator('.intro')).toContainText('SMA syndrome')
+})
+
+test('tiny structures zoom freely beyond the previous floor by keyboard, wheel and fit',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('/?id=vpl')
+ await expect(page.locator('.tag.active')).toBeVisible()
+ const canvas=page.locator('.stage canvas')
+ const zoom=async()=>Number(await canvas.getAttribute('data-zoom'))
+ await canvas.focus()
+ await page.keyboard.press('0')
+ await expect.poll(zoom).toBeLessThan(.45)
+ await canvas.evaluate(el=>{
+  for(let i=0;i<20;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key:'-',bubbles:true}))
+ })
+ await expect.poll(zoom).toBeLessThan(.013)
+ const first=await zoom()
+ await canvas.dispatchEvent('wheel',{deltaY:1450})
+ await expect.poll(zoom).toBeLessThan(first*.15)
+ await page.getByTitle('Reset view').click()
+ await expect.poll(zoom).toBe(1)
+ await page.getByTitle('Layers',{exact:true}).click()
+ await page.getByRole('button',{name:'Fit visible'}).click()
+ await expect.poll(zoom).toBeLessThan(.45)
+})

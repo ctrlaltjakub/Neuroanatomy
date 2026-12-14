@@ -33,9 +33,10 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
  const toggle=(s:string)=>setMenu(menu===s?'':s)
  return <div className="stage">
   <div className="ground" style={{opacity:item.ids[0]<10000&&frame.zoom===1&&!isolate?.68:0}}/>
-  <canvas tabIndex={0} key={retry} ref={canvas} aria-label={t('Rotate the 3D model with arrow keys','Obracaj model 3D strzałkami','3D-Modell mit Pfeiltasten drehen')} onKeyDown={e=>{
+  <canvas data-zoom={frame.zoom} tabIndex={0} key={retry} ref={canvas} aria-label={t('Rotate the 3D model with arrow keys','Obracaj model 3D strzałkami','3D-Modell mit Pfeiltasten drehen')} onKeyDown={e=>{
     if(e.key.startsWith('Arrow')){e.preventDefault();viewer.current?.rotate(e.key==='ArrowRight'?.2:e.key==='ArrowLeft'?-.2:0,e.key==='ArrowUp'?.2:e.key==='ArrowDown'?-.2:0)}
     if(e.key==='+'||e.key==='=')viewer.current?.scaleBy(1.2)
+    if(e.key==='0')viewer.current?.fitContext()
     if(e.key==='-')viewer.current?.scaleBy(1/1.2)
   }}/>
   {state==='ready'&&labels&&<div className="markers">
@@ -66,6 +67,11 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
    <span/><button title={reset} aria-label={reset} onClick={()=>{setIsolate(false);setLayer('auto');setHalf('Both');setLabels(true);setOpacity(1);setNuclei(true);viewer.current?.reset()}}><RotateCcw/></button>
    {menu==='layers'&&<div className="popup layerMenu">
     <strong><Eye/>{layers}</strong>
+    <div className="segment contextZoom">
+     <button title={t('Zoom out','Pomniejsz','Verkleinern')} onClick={()=>viewer.current?.scaleBy(.72)}><Minus/></button>
+     <button onClick={()=>{viewer.current?.fitContext();setMenu('')}}>{t('Fit visible','Pokaż całość','Einpassen')}</button>
+     <button title={t('Zoom in','Powiększ','Vergrößern')} onClick={()=>viewer.current?.scaleBy(1/.72)}><Plus/></button>
+    </div>
     {levels.map(([k,text])=><button key={k} onClick={()=>{setIsolate(false);setLayer(k);setMenu('')}}>{text}{layer===k&&<Check/>}</button>)}
     <div className="segment">{['Left','Both','Right'].map((k,i)=><button key={k} className={half===k?'on':''} onClick={()=>{setHalf(k);if(k!=='Both')viewer.current?.setView(k+' lateral')}}>{[t('Left','Lewa','Links'),t('Both','Obie','Beide'),t('Right','Prawa','Rechts')][i]}</button>)}</div>
     <label className="contextRange">{t('Context opacity','Widoczność otoczenia','Deckkraft der Umgebung')}<input type="range" min="0.05" max="1.6" step=".05" value={opacity} onChange={e=>{setIsolate(false);setOpacity(+e.target.value)}} /></label>

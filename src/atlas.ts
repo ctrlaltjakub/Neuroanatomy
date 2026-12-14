@@ -52,12 +52,6 @@ export const surface=new Map<number,Entry>()
 for (const key of order)for(const id of byId[key].ids)if(!surface.has(id))surface.set(id,byId[key])
 surface.set(1017,byId.paracentral)
 surface.set(2017,byId.paracentral)
-export const findEntries=(term:string)=>{
- const q=term.trim().toLowerCase()
- if(!q)return entries
- const score=(e:Entry)=>e.name.toLowerCase().startsWith(q)?1:(e.name+' '+e.alt).toLowerCase().includes(q)?2:byGroup[e.group].name.toLowerCase().includes(q)?3:[e.text,e.damage,...e.tasks].join(' ').toLowerCase().includes(q)?4:5
- return entries.filter(e=>score(e)<5).sort((a,b)=>score(a)-score(b))
-}
 export async function binary(file:string){
  const response=await fetch('/models/'+file+'.gz'+(file==='systems'?'?v=2':''))
  if(!response.ok||!response.body)throw Error('Could not load '+file)

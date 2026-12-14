@@ -4,6 +4,7 @@ import {byId,citIds,regionViews,type Entry} from './atlas'
 // a tract reconstruction. Never bring meshes from another coordinate system
 // into the current view.
 const related:Record<string,string>={
+ motor:'hmats1',primarymotor:'pmd pmv smaproper hmats1',secondarymotor:'primarymotor hmats1',pmd:'primarymotor pmv presma',pmv:'primarymotor pmd smaproper',smaproper:'presma primarymotor pmd',presma:'smaproper pmd',premotor:'primarymotor smaproper presma',medialmotor:'primarymotor pmd pmv',hmats1:'primarymotor pmd',
  hyanterior:'hypothalamus stalk third',hychiasm:'chiasm hypothalamus posteriorpit',hyinferior:'hypothalamus stalk',hysuperior:'hypothalamus third',hyposterior:'mammillary hypothalamus',
  septal:'fornix hippocampus callosum',stria:'amygdala caudate hypothalamus',striamed:'thalamus habenula septal',postcomm:'midbrain thalamus',sylvian:'mca stg ifg',
  willis:'mca basilar',mca:'ica aca pca',m1:'lenticulo m2 ica',m2:'m1 m3',m3:'m2 m4',m4:'m3 m2',lenticulo:'m1 m2',aca:'acom ica mca',
@@ -38,6 +39,7 @@ const systemLandmarks:Record<string,number[]>={
 export function localIds(item:Entry,id:string){
  const key=item.ids[0],partner=byId[id]
  if(!partner)return []
+ if(key>=40000)return partner.ids[0]>=40000?partner.ids:[]
  if(key>=30000)return citIds(id)
  if(key>=10000)return partner.ids[0]>=10000&&partner.ids[0]<30000?partner.ids:(systemLandmarks[id]??[]).map(k=>10000+k)
  return partner.ids[0]<10000?partner.ids:[]

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {entries,plates,references,missing} from '../src/atlas.ts'
 import {unpack} from '../src/geometry.ts'
 const all=new Set<number>()
-for(const kind of ['brain','systems','subcortex']){
+for(const kind of ['brain','systems','subcortex','maps']){
  const buf=gunzipSync(readFileSync('public/models/'+kind+'.gz'))
  const parts=unpack(Uint8Array.from(buf).buffer)
  console.log(kind,parts.length,'surfaces')
