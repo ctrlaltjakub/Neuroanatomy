@@ -247,3 +247,35 @@ test('mobile landmark search, regional warning and shared link localization',asy
  await expect(page.locator('.tag').filter({hasText:'Pars triangularis'})).toBeVisible()
  await context.close()
 })
+
+test('small paired structures fit both profile and anterior views on mobile',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('/?id=hychiasm')
+ await expect(page.locator('.tag.active')).toHaveText('Anteroinferior hypothalamus')
+ const coverage=async()=>{
+  const screenshot=await page.locator('.stage canvas').screenshot()
+  return page.evaluate(async data=>{
+   const png=await (await fetch('data:image/png;base64,'+data)).blob()
+   const bitmap=await createImageBitmap(png)
+   const canvas=document.createElement('canvas')
+   canvas.width=bitmap.width;canvas.height=bitmap.height
+   const c=canvas.getContext('2d')!
+   c.drawImage(bitmap,0,0)
+   const {data:rgba,width}=c.getImageData(0,canvas.height*.3,canvas.width,canvas.height*.4)
+   const counts=[0,0,0]
+   for(let i=0;i<rgba.length;i+=4){
+    if(rgba[i]<150||rgba[i]<rgba[i+1]+45||rgba[i]<rgba[i+2]+45)continue
+    const x=(i/4%width)/width
+    counts[x<.39?0:x>.61?2:1]++
+   }
+   return counts
+  },screenshot.toString('base64'))
+ }
+ expect((await coverage())[1]).toBeGreaterThan(1400)
+ await page.locator('.viewSelect').first().click()
+ await page.getByRole('button',{name:'Anterior',exact:true}).click()
+ await expect(page.locator('.viewSelect').first()).toHaveText('Anterior')
+ const [left,,right]=await coverage()
+ expect(left).toBeGreaterThan(180)
+ expect(right).toBeGreaterThan(180)
+})

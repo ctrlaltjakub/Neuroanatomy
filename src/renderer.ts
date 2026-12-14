@@ -10,13 +10,13 @@ export const views:Record<string,[number,number]>={
 }
 export type Options={opacity?:number;nuclei?:boolean;detail?:boolean;item:Entry;isolate:boolean;layer:string;half:string;labels:boolean;dark:boolean}
 type Leader={x:number;y:number;hidden:boolean;opacity:number}
-export type Point={color?:string;id:string;leaders:Leader[];endX:number;endY:number}
+export type Point={visibility:number;color?:string;id:string;leaders:Leader[];endX:number;endY:number}
 export type Frame={points:Point[];axes:{x:number;y:number;z:number;label:string}[];view:string;zoom:number}
 const v=(...args:number[])=>new T.Vector3(...args)
 const landmarkChange=(e:Entry)=>e.group==='sulci'||e.group==='gyri'||e.group==='cerebellar'||e.group==='stem'
 const layerOf=(e:Entry)=>{
  if(e.group==='cerebellar'&&e.id!=='cerebellum'&&e.ids[0]<10000)return 'deep'
- if(['cuneus','v1','precuneus','paracentral','lingual','heschl','insular','limen','red','dentate','deepcb','cbwhite'].includes(e.id))return 'deep'
+ if(['superiorcol','inferiorcol','cuneus','v1','precuneus','paracentral','lingual','heschl','insular','limen','red','dentate','deepcb','cbwhite'].includes(e.id))return 'deep'
  if(e.ids[0]>=30000)return 'subcortex'
  if(e.ids[0]>=20000)return e.group==='veins'?'veins':'arterial'
  if(e.ids[0]>=10000)return e.group
@@ -101,6 +101,7 @@ export class Viewer{
  secondary:Mesh[]=[]
  focusCenter=v()
  focusRadius=0
+ pairFit=false
  ray=new T.Raycaster()
  options=defaultOpt
  az=0
@@ -303,17 +304,23 @@ export class Viewer{
     if(!box.isEmpty()){
      box.getCenter(this.center)
      box.getSize(this.size)
-     this.span=Math.max(focus&&bank==='brain'?(siblings(item.id)?40:54):1,Math.max(this.size.x,this.size.z,this.size.y)*(focus?1.52:1.13))
-     if(focus&&bank==='brain')this.span=Math.min(203,this.span+19)
-     if(context&&bank==='systems')this.span=Math.max(2.4,this.span)
+     const {x,y,z}=this.size
+     const longest=Math.max(x,y,z),local=Math.max(x,y)
+     this.pairFit=focus&&half==='Both'&&z>local*2.35
+     this.span=Math.max(.6,longest*(focus?1.52:1.13))
+     if(focus&&bank==='brain')this.span=T.MathUtils.clamp(this.span+Math.min(19,longest*.48),15,203)
      if(context&&item.id==='willis')this.span*=.74
-     if(context&&bank==='subcortex')this.span=Math.max(32,this.span+12)
+     if(context&&bank==='subcortex')this.span=Math.max(16,this.span+8)
+     // Widely separated left and right targets initially overlap in profile.
+     // Use the size of one side to set the preferred field of view.
+     if(this.pairFit)this.span=Math.min(this.span,Math.max(local*4.9,z*.53))
     }
     this.zoom=1;this.pan.set(0,0,0)
     if(group)this.span*=1.22
     if(mainSurface&&!isolate){this.center.set(0,4,0);this.span=210}
     if(prev.item!==item||prev.layer!==layer||prev.detail!==options.detail){
-     if(bank==='systems')this.setView(next==='arterial'||activeIds[0]>=20000&&activeIds[0]<20600&&item.group!=='veins'?'Inferior':item.group==='veins'||item.group==='meninges'?'Left lateral':'Anterior')
+     if(this.pairFit)this.setView('Left lateral')
+     else if(bank==='systems')this.setView(next==='arterial'||activeIds[0]>=20000&&activeIds[0]<20600&&item.group!=='veins'?'Inferior':item.group==='veins'||item.group==='meninges'?'Left lateral':'Anterior')
      else if(['fusiform','rectus','orbit','collateral','lingual','itg'].includes(item.id))this.setView('Inferior')
      else this.setView(half==='Right'?'Right lateral':'Left lateral')
     }
@@ -337,11 +344,18 @@ export class Viewer{
   const exterior=this.layer==='surface'&&!o.isolate
   const tight=h<500
   const lift=tight?4:h>680?21:10
-  this.scale=(exterior?Math.min(w/(w<480?213:221),h/(tight?234:246)):Math.min(w,h*(tight?.78:.8))/this.span)*this.zoom
-  cam.left=-w/(2*this.scale);cam.right=-cam.left;cam.top=h/(2*this.scale);cam.bottom=-cam.top
   const dir=v(Math.sin(this.az)*Math.cos(this.el),Math.sin(this.el),Math.cos(this.az)*Math.cos(this.el))
   const right=v(Math.cos(this.az),0,-Math.sin(this.az)),up=v().crossVectors(dir,right)
   if(this.options.item.ids[0]<10000){const angle=-.164*dir.z;right.applyAxisAngle(dir,angle);up.applyAxisAngle(dir,angle)}
+  let span=this.span
+  if(this.pairFit){
+   // As the pair separates in projection, expand the frame continuously
+   // just enough for both sides. Manual zoom is applied to this fit.
+   const projected=(axis:T.Vector3)=>Math.abs(axis.x)*this.size.x+Math.abs(axis.y)*this.size.y+Math.abs(axis.z)*this.size.z
+   span=Math.max(span,1.26*projected(right),1.26*projected(up))
+  }
+  this.scale=(exterior?Math.min(w/(w<480?213:221),h/(tight?234:246)):Math.min(w,h*(tight?.78:.8))/span)*this.zoom
+  cam.left=-w/(2*this.scale);cam.right=-cam.left;cam.top=h/(2*this.scale);cam.bottom=-cam.top
   const center=this.center.clone().addScaledVector(right,this.pan.x).addScaledVector(up,this.pan.y-lift/this.scale)
   cam.up.copy(up);cam.position.copy(center).addScaledVector(dir,900);cam.lookAt(center);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   // Fade a related object progressively as its center passes in front
@@ -411,11 +425,23 @@ export class Viewer{
    const representative=()=>{
     let best=Infinity
     const candidate=v(),result=v()
+    // On a large partner, prefer a point near the selected object in the
+    // opening projection. Store that vertex for the rest of the interaction.
+    const context=meshes[0].userData.ghost
+    const normal=v(Math.sin(this.az)*Math.cos(this.el),Math.sin(this.el),Math.cos(this.az)*Math.cos(this.el))
+    const offset=middle.clone().sub(this.focusCenter)
+    const target=offset.addScaledVector(normal,-normal.dot(offset)).clampLength(0,this.span*.29).add(this.focusCenter)
+    const delta=v()
     for(const mesh of meshes){
      const positions=mesh.geometry.getAttribute('position')
      for(let j=0;j<positions.count;j++){
       candidate.fromBufferAttribute(positions,j)
-      const score=middle.distanceToSquared(candidate)
+      let score=middle.distanceToSquared(candidate)
+      if(context){
+       delta.copy(candidate).sub(target)
+       const depth=delta.dot(normal)
+       score=delta.addScaledVector(normal,-depth).lengthSq()+.005*score
+      }
       if(score<best){best=score;result.copy(candidate)}
      }
     }
@@ -489,8 +515,8 @@ export class Viewer{
  projectPins(dir:T.Vector3,exterior:boolean,lift:number):Point[]{
   const {width:w,height:h,camera:cam,options:o}=this
   const narrow=h<500
-  const top=narrow?76:86
-  const bottom=h-(narrow?84:h>680?140:100)
+  const top=narrow?(exterior?76:82):86
+  const bottom=h-(narrow?(exterior?84:94):h>680?140:100)
   const unit=exterior?180*this.scale/this.zoom:Math.min(w,h*.91)
   const mirror=this.viewSide
   return this.pins.map(({id,anchor,partner,slot})=>{
@@ -517,7 +543,13 @@ export class Viewer{
     const endY=T.MathUtils.clamp(h/2+slot[1]*unit-lift,top,Math.max(top,bottom))
     const nucleus=o.item.id==='thalamus'&&siblings(id)
     const color=nucleus?memberColor(regionViews.thalamus,id):this.partnerIds.includes(id)?contextTint(id,this.partnerIds):o.item.id===id&&!exterior?focusColor:undefined
-    return {id,leaders,endX,endY,color}
+    let visibility=1
+    if(this.partnerIds.includes(id)){
+     const {x,y}=leaders[0]
+     const edge=Math.min(x,y,w-x,h-y)
+     visibility=T.MathUtils.smoothstep(edge,-10,28)
+    }
+    return {id,leaders,endX,endY,color,visibility}
   })
  }
  hit(e:PointerEvent){
