@@ -9,6 +9,20 @@ export const views:Record<string,[number,number]>={
  'Left lateral':[0,.095],'Right lateral':[Math.PI,.095],'Anterior':[-Math.PI/2,0],'Posterior':[Math.PI/2,0],
  'Superior':[0,Math.PI/2],'Inferior':[0,-Math.PI/2]
 }
+// Opening azimuth and elevation, chosen by comparing projected area of each
+// subdivision. In profile the accumbens and medial pallidum can be hidden.
+const openingAngles:Record<string,[number,number]>={
+ 'regions-motor':[-.18,.81],'regions-secondarymotor':[-.18,.81],'regions-sensorimotor':[.85,-.39],
+ 'regions-premotor':[.58,.12],'regions-jprimary':[1.18,-.39],'regions-sensory':[1.18,-.39],
+ 'regions-s1c':[1.18,-.39],'regions-s2c':[0,1.18],'regions-a1c':[-.39,.79],'regions-parinferior':[-.39,-.39],
+ 'regions-parietalassociation':[0,-1.45],'regions-hipfields':[-1.53,.39],'regions-amygfields':[-1.18,.79],
+ 'regions-auditory':[-1.18,.79],'regions-auditoryassociation':[1.18,-.79],'regions-hvisual':[-1.53,0],
+ 'regions-visualprojection':[0,-1.18],'regions-auditoryprojection':[1.53,-.39],'regions-memorycircuit':[-.79,0],
+ 'regions-internalcapsule':[0,-.39],'regions-peduncles':[1.18,.79],'regions-language':[-.39,.39],
+ 'regions-striatum':[0,-.79],'regions-dorsalstriatum':[0,.39],'regions-lentiform':[.39,-.39],
+ 'group-deepmap':[-.39,-.79],'group-radiations':[0,-.79],
+ 'group-motorareas':[.39,-1.18],'group-association':[-.39,.79],'group-bundles':[.39,-.79],'group-mnitemporal':[.79,0],
+}
 export type Options={opacity?:number;nuclei?:boolean;detail?:boolean;item:Entry;isolate:boolean;layer:string;half:string;labels:boolean;dark:boolean}
 type Leader={x:number;y:number;hidden:boolean;opacity:number}
 export type Point={visibility:number;color?:string;id:string;leaders:Leader[];endX:number;endY:number}
@@ -341,19 +355,22 @@ export class Viewer{
      // Widely separated left and right targets initially overlap in profile.
      // Use the size of one side to set the preferred field of view.
      if(this.pairFit)this.span=Math.min(this.span,Math.max(local*4.9,z*.53))
+     if(group&&bank==='maps'&&half==='Both'&&z>local*1.35){
+      this.pairFit=true
+      this.span=Math.max(1.02*local,z*.55)
+     }
     }
     this.zoom=1;this.pan.set(0,0,0)
     if(group)this.span*=1.22
     if(bank==='maps'&&!group)this.span=Math.max(15,this.span+5)
     if(mainSurface&&!isolate){this.center.set(0,4,0);this.span=210}
-    if(prev.item!==item||prev.layer!==layer||prev.detail!==options.detail){
-     if(this.pairFit)this.setView('Left lateral')
-     else if(bank==='maps'&&half==='Both'&&['motor','secondarymotor','regions-motor','regions-secondarymotor','group-motorareas','regions-sensorymotor'].includes(item.id)){
-      this.az=-.18;this.el=.81;this.viewSide=1
-     }
+    if(prev.item!==item||prev.layer!==layer||prev.detail!==options.detail||prev.half!==half){
+     if(half!=='Both')this.setView(half+' lateral')
+     else if(openingAngles[item.id]&&layer==='auto')this.openingView()
+     else if(this.pairFit)this.setView('Left lateral')
      else if(bank==='systems')this.setView(next==='arterial'||activeIds[0]>=20000&&activeIds[0]<20600&&item.group!=='veins'?'Inferior':item.group==='veins'||item.group==='meninges'?'Left lateral':'Anterior')
      else if(['fusiform','rectus','orbit','collateral','lingual','itg'].includes(item.id))this.setView('Inferior')
-     else this.setView(half==='Right'?'Right lateral':'Left lateral')
+     else this.setView('Left lateral')
     }
    }
    if(refit||prev.item!==item||prev.nuclei!==options.nuclei||!this.pins.length)this.rebuildPins()
@@ -366,7 +383,16 @@ export class Viewer{
   this.viewSide=view==='Right lateral'?-1:1
   ;[this.az,this.el]=views[view];this.pan.set(0,0,0);this.schedule()
  }
- reset=()=>{this.zoom=1;this.setView(this.options.half==='Right'?'Right lateral':'Left lateral')}
+ openingView(){
+  const {item,half}=this.options
+  if(half==='Both'&&openingAngles[item.id]){
+   this.viewSide=1
+   ;[this.az,this.el]=openingAngles[item.id]
+   this.pan.set(0,0,0)
+   this.schedule()
+  }else this.setView(half==='Right'?'Right lateral':'Left lateral')
+ }
+ reset=()=>{this.zoom=1;this.openingView()}
  scaleBy=(amount:number)=>{
   // No anatomical minimum. Guard only against singular projection matrices
   // (notably when both touch points coincide during a pinch).
@@ -594,7 +620,12 @@ export class Viewer{
     const length=Math.min(w*.38,byId[id].name.length*(narrow?5.8:6.7)+(narrow?29:38))
     const gap=Math.min(w*.204,Math.max(length/2+14,Math.min(w*.196,100)))
     const endX=T.MathUtils.clamp(w/2+slot[0]*unit*(exterior&&o.half==='Both'?mirror:1),gap,w-gap)
-    const endY=T.MathUtils.clamp(h/2+slot[1]*unit-lift,top,Math.max(top,bottom))
+    let endY=T.MathUtils.clamp(h/2+slot[1]*unit-lift,top,Math.max(top,bottom))
+    if(exterior&&w<520&&narrow){
+     // Reserve separate rows for the two lateral labels, including translations.
+     if(slot[1]===.32)endY=Math.min(endY,bottom-49)
+     if(slot[1]===-.265)endY=Math.max(endY,top+49)
+    }
     const nucleus=o.item.id==='thalamus'&&siblings(id)
     const color=nucleus?memberColor(regionViews.thalamus,id):this.partnerIds.includes(id)?contextTint(id,this.partnerIds):o.item.id===id&&!exterior?focusColor:undefined
     let visibility=1

@@ -44,3 +44,47 @@ test('tiny structures zoom freely beyond the previous floor by keyboard, wheel a
  await page.getByRole('button',{name:'Fit visible'}).click()
  await expect.poll(zoom).toBeLessThan(.45)
 })
+
+test('functional families, clinical queries and right hemisphere deep links',async({page})=>{
+ await page.setViewportSize({width:1170,height:794})
+ await page.goto('/?id=temporal')
+ await page.locator('.relatedViews button').filter({hasText:'Auditory cortex'}).click()
+ await expect(page.locator('.mapKey button')).toHaveCount(3)
+ await expect(page.locator('.markers .tag')).toHaveCount(3)
+ const input=page.locator('.finder input')
+ for(const [term,title] of [['Sensory cortex','Somatosensory cortex'],['kora wzrokowa','Visual cortex'],['Brodmann 44','BA 44'],['capsula interna','Internal capsule'],['pamięć','Hippocampal memory pathways'],['right Sehrinde','Visual cortex']]){
+  await input.fill(term)
+  await expect(page.locator('#match-0')).toContainText(title)
+ }
+ await input.press('Enter')
+ await expect(page.locator('h1')).toHaveText('Visual cortex')
+ await expect(page.locator('.viewSelect').first()).toContainText('Right lateral')
+ await expect(page.locator('.mapKey button')).toHaveCount(5)
+ await expect(page).toHaveURL(/id=visual&side=Right/)
+ await page.locator('.mapKey button').filter({hasText:'V2'}).click()
+ await expect(page.locator('.tag.active')).toHaveText('V2')
+ await expect(page).toHaveURL(/id=jv2&side=Right/)
+ await input.fill('motor cortex damage')
+ await input.press('Enter')
+ await expect(page.locator('.intro')).toContainText('weakness')
+ await expect(page).toHaveURL(/id=motor&view=clinical$/)
+ await input.fill('thalamus connections')
+ await input.press('Enter')
+ await expect(page.locator('[data-panel="links"]')).toHaveAttribute('aria-pressed','true')
+ await expect(page.locator('h1')).toHaveText('Thalamus')
+})
+
+test('medial pallidum, accumbens and sensory relays open with visible landmarks on a small screen',async({page})=>{
+ await page.setViewportSize({width:360,height:780})
+ await page.goto('/?id=striatum')
+ for(const [name,count] of [['Striatum',2],['Lentiform nucleus',2],['Visual system',3],['Auditory system',3]] as const){
+  if(name!=='Striatum'){
+   await page.locator('.listMobile').click()
+   await page.locator('.index input').fill(name)
+   await page.locator('.index input').press('Enter')
+  }
+  await expect(page.locator('.mapKey button')).toHaveCount(count)
+  await expect(page.locator('.markers .tag')).toHaveCount(count)
+  await expect(page.locator('.markers path:not([stroke-dasharray])')).toHaveCount(count)
+ }
+})

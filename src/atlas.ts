@@ -1,4 +1,4 @@
-import { raw } from './entries.ts'
+import { raw } from './mappedData.ts'
 import figures from './figures.json' with {type:'json'}
 import sources from './references.json' with {type:'json'}
 export const plates:Record<string,{title:string,author:string,license:string,url:string,file:string}>=figures
@@ -83,6 +83,10 @@ export function membersByMesh(item:Entry) {
  }
  for(const m of (item.members??[]).map(id=>byId[id]).sort((a,b)=>b.ids.length-a.ids.length)){
    for(const k of m.ids)result.set(k,m)
+ }
+ if(item.id.startsWith('group-')&&item.pins){
+  // In an overview label a family as a unit. Its own view opens its parts.
+  for(const id of item.pins)if(byId[id].ids[0]>=40000)for(const k of byId[id].ids)result.set(k,byId[id])
  }
  if(item.group==='arteries'){
   for(const id of ['ica','aca','mca','pcom','acom','pca','basilar','ophthalmic'])

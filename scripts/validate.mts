@@ -3,6 +3,7 @@ import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import {entries,plates,references,missing} from '../src/atlas.ts'
 import {unpack} from '../src/geometry.ts'
+import sides from '../src/mapSides.json' with {type:'json'}
 const all=new Set<number>()
 for(const kind of ['brain','systems','subcortex','maps']){
  const buf=gunzipSync(readFileSync('public/models/'+kind+'.gz'))
@@ -11,8 +12,19 @@ for(const kind of ['brain','systems','subcortex','maps']){
  for (const {key,p,indices} of parts){
   assert(p.length>0&&indices.length>0&&p.every(Number.isFinite)&&indices.every(i=>i<p.length/3),String(key))
   assert(!all.has(key));all.add(key)
+  if(kind==='maps'){
+   const side=(sides as Record<number,string>)[key]
+   assert(side,key+' missing side')
+   // The map converter rotates MNI x into negative world z.
+   if(side!=='Both'){
+    let z=0
+    for(let i=2;i<p.length;i+=3)z+=p[i]
+    assert.equal(side,z>0?'Left':'Right','side '+key)
+   }
+  }
  }
 }
+assert.deepEqual(new Set(entries.flatMap(e=>e.ids.filter(k=>k>=40000))),new Set([...all].filter(k=>k>=40000)),'Every map surface must be reachable')
 const errors=[...missing]
 for(const entry of entries){
  const {id,figs,refs,ids,links,damage}=entry
@@ -24,7 +36,7 @@ for(const entry of entries){
 assert.equal(gunzipSync(readFileSync('public/models/slices.gz')).length,148*190*200*3)
 assert.deepEqual(errors,[])
 console.log(entries.length,'entries,',Object.keys(plates).length,'figures,',entries.reduce((a,x)=>a+x.links.length,0)/2,'relationships')
-import {notes,captions,relationshipNotes} from '../src/locales.ts'
+import {notes,captions,relationshipNotes} from '../src/mappedData.ts'
 import {pathways} from '../src/pathways.ts'
 function checkRows(data:string,count:number,expected:string[]){
  const rows=data.trim().split('\n').map(l=>l.split('|'))
@@ -82,3 +94,39 @@ for(const part of landmarks){
  assert(part.notes.length===3&&part.names.every(Boolean)&&part.notes.every(Boolean),part.key)
 }
 console.log(landmarks.length,'searchable landmarks with regional boundaries')
+
+import {lookup,sideRequested,intent} from '../src/search.ts'
+import {synonyms} from '../src/terms.ts'
+import {otherMaps,landmarkMaps} from '../src/discovery.ts'
+import {upgraded} from '../src/landmarks.ts'
+for(const item of [...entries,...collections]){
+ for(const id of otherMaps(item.id))assert(byId[id]&&id!==item.id,id+' invalid alternative map')
+}
+for(const [part,map] of Object.entries(landmarkMaps))assert(byPart.has(part)&&byId[map],part)
+for(const [part,id] of upgraded)assert(!byPart.has(part)&&byId[id],id)
+for(const id of Object.keys(synonyms))assert(byId[id]||id.startsWith('part-')&&byPart.has(id.slice(5))||id.startsWith('path-')&&pathways[+id.slice(5)],id)
+const queries:Record<string,string>={
+ motorcortex:'motor',Motorkortex:'motor','motro cortex':'motor','kora ruchowa':'motor',
+ 'primary motor cortex':'primarymotor','secondary motor cortex':'secondarymotor','right dorsal premotor cortex':'pmd',SMA:'smaproper',
+ M1:'primarymotor','MCA M1':'m1',S1:'s1c',A1:'a1c',V1:'jv1',VPL:'vpl','CN VII':'facial','cranial nerve 10':'vagus',
+ 'motor cortex damage':'motor','uszkodzenie wzgórza':'thalamus','parts of the thalamus':'thalamus',Zwischenhirn:'group-thal',
+ 'somatosensorycortex':'sensory',sensorimotor:'sensorimotor','sensory cortex':'sensory',Hörkortex:'auditory',Sehrinde:'visual',
+ 'Pole Brodmanna 44':'ba44','Brodmann area 4':'ba4','BA4a':'ba4a',PFC:'prefrontal',DLPFC:'dorsolateral',
+ 'Broca area':'speech','speech':'language',memory:'memorycircuit','amygdala nuclei':'amygfields',
+ 'basal ganglia':'group-basal','dorsal striatum':'dorsalstriatum','blood vessels':'group-arteries','hippocampal formation':'hipfields',
+ 'Miejsce sinawe':'lc','CA1':'ca1','pętla Meyera':'opticradiation','capsula interna':'internalcapsule','visual system':'visualprojection',
+ 'auditory system':'auditoryprojection','olfactory cortex':'piriform','gustatory cortex':'taste','motor pathway':'path-0'
+}
+for(const [q,expected] of Object.entries(queries)){
+ const hit=lookup(q)[0]?.target
+ assert(hit,q)
+ assert.equal('id' in hit?hit.id:'key' in hit?hit.key:'path' in hit?'path-'+hit.path:hit.figure,expected,q)
+}
+assert.equal(sideRequested('rechte Sehrinde'),'Right')
+assert.equal(sideRequested('lewy hipokamp'),'Left')
+assert.equal(intent('motor cortex damage'),'clinical')
+assert.equal(intent('thalamus connections'),'links')
+assert.equal(intent('subdivisions of the cerebellum'),'regions')
+assert(!lookup('CN VII').some(h=>h.target===byId.vestibulocochlear))
+assert(!lookup('BA 4').some(h=>h.target===byId.ba44))
+console.log(Object.keys(queries).length,'search rankings verified plus side, tab and number handling')

@@ -3,8 +3,8 @@ import {Box,ChevronDown,Check,Maximize2,Minimize2,RotateCcw,Plus,Minus,Layers,Ta
 import {byId,memberColor, type Entry} from './atlas'
 import {Viewer,views,type Frame} from './renderer'
 import {useLang} from './lang'
-type Props={item:Entry;pick:(key:string)=>void;dark:boolean;full:boolean;setFull:()=>void;openMenu:()=>void;side:boolean;toMRI:()=>void}
-export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
+type Props={half:string;setHalf:(h:string)=>void;item:Entry;pick:(key:string)=>void;dark:boolean;full:boolean;setFull:()=>void;openMenu:()=>void;side:boolean;toMRI:()=>void}
+export function Stage({half,setHalf,item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
  const {t,group,name}=useLang()
  const canvas=useRef<HTMLCanvasElement>(null),viewer=useRef<Viewer|null>(null)
  const [frame,setFrame]=useState<Frame>({points:[],axes:[],view:'Left lateral',zoom:1})
@@ -12,7 +12,7 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
  const [opacity,setOpacity]=useState(1),[nuclei,setNuclei]=useState(true)
  const [detail,details]=useState(false)
  const [labels,setLabels]=useState(true),[isolate,setIsolate]=useState(false)
- const [half,setHalf]=useState('Both'),[layer,setLayer]=useState('auto')
+ const [layer,setLayer]=useState('auto')
  const [menu,setMenu]=useState(''),[retry,setRetry]=useState(0)
  const callback=useRef(pick);callback.current=pick
  useEffect(()=>{
@@ -20,7 +20,7 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
   catch{setState('error')}
   return ()=>viewer.current?.dispose()
  },[retry])
- useEffect(()=>{details(false);setNuclei(true);setIsolate(false);setLayer('auto');setMenu('');setHalf('Both')},[item])
+ useEffect(()=>{details(false);setNuclei(true);setIsolate(false);setLayer('auto');setMenu('')},[item])
  useEffect(()=>{viewer.current?.set({item,isolate,labels,half,layer,dark,detail,opacity,nuclei})},[item,isolate,labels,half,layer,dark,retry,detail,opacity,nuclei])
  useEffect(()=>{
   const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setMenu('')}

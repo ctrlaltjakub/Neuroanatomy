@@ -1,9 +1,14 @@
-import {byId,citIds,regionViews,type Entry} from './atlas'
+import {byId,citIds,parents,regionViews,type Entry} from './atlas.ts'
 
 // Selected circuit partners and spatial landmarks. This is deliberately not
 // a tract reconstruction. Never bring meshes from another coordinate system
 // into the current view.
 const related:Record<string,string>={
+ jv1:'opticradiation jv2 jlgn',jv2:'jv1 jv3 jv4 jv5',jlgn:'opticradiation jv1',jmgn:'acousticradiation a1c',jfornix:'hipfields jmamm',jmamm:'jfornix hipfields',
+ hcaud:'hput haccumbens hthal',hput:'pallidum hcaud haccumbens',haccumbens:'hcaud hput pallidum',pallidum:'hput hthal hcaud',hhip:'hamyg hthal',hamyg:'hhip haccumbens',hthal:'hstem pallidum hcaud',
+ corticospinal:'atr slf',uncinate:'ifof ilf',slf:'slft corticospinal',slft:'slf ilf',
+ plic:'alic rlic cerebralpeduncle',rlic:'plic ptr',cerebralpeduncle:'plic brainstemcst',brainstemcst:'cerebralpeduncle ml',fornixbody:'fornixcrus ccbody',
+ entorhinal:'hipfields amygfields',dg:'cornu subiculum entorhinal',cornu:'dg subiculum entorhinal',subiculum:'cornu entorhinal jfornix',hata:'amygfields hipfields',
  motor:'hmats1',primarymotor:'pmd pmv smaproper hmats1',secondarymotor:'primarymotor hmats1',pmd:'primarymotor pmv presma',pmv:'primarymotor pmd smaproper',smaproper:'presma primarymotor pmd',presma:'smaproper pmd',premotor:'primarymotor smaproper presma',medialmotor:'primarymotor pmd pmv',hmats1:'primarymotor pmd',
  hyanterior:'hypothalamus stalk third',hychiasm:'chiasm hypothalamus posteriorpit',hyinferior:'hypothalamus stalk',hysuperior:'hypothalamus third',hyposterior:'mammillary hypothalamus',
  septal:'fornix hippocampus callosum',stria:'amygdala caudate hypothalamus',striamed:'thalamus habenula septal',postcomm:'midbrain thalamus',sylvian:'mca stg ifg',
@@ -39,13 +44,14 @@ const systemLandmarks:Record<string,number[]>={
 export function localIds(item:Entry,id:string){
  const key=item.ids[0],partner=byId[id]
  if(!partner)return []
- if(key>=40000)return partner.ids[0]>=40000?partner.ids:[]
+ if(key>=40000)return Math.floor(partner.ids[0]/1000)===Math.floor(key/1000)?partner.ids:[]
  if(key>=30000)return citIds(id)
  if(key>=10000)return partner.ids[0]>=10000&&partner.ids[0]<30000?partner.ids:(systemLandmarks[id]??[]).map(k=>10000+k)
  return partner.ids[0]<10000?partner.ids:[]
 }
 export function contextFor(item:Entry){
- const ids=related[item.id]?.split(' ')??item.links.map(l=>l.id)
+ const companionIds=parents[item.id]?.flatMap(p=>regionViews[p].members!)??[]
+ const ids=related[item.id]?.split(' ')??[...item.links.map(l=>l.id),...(item.ids[0]>=40000?companionIds:[])]
  return ids.filter(id=>id!==item.id&&localIds(item,id).some(k=>!item.ids.includes(k)))
   .filter((id,i,all)=>all.indexOf(id)===i).slice(0,5)
 }

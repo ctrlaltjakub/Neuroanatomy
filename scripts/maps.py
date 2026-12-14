@@ -51,6 +51,7 @@ def emit(d,affine,start,include=None):
         if m.volume<0:m.invert()
         side='Both'
         if start==43000 or start==45000:side='Left' if i%2==0 else 'Right'
+        elif start==44000 and i!=8:side='Left' if i<=11 else 'Right'
         elif start==46000:side='Left' if i%2==0 else 'Right'
         elif start==40000 and i not in [95,100,105]:
             side='Left' if (i%2==1)==(i<=92 or 96<=i<=99 or 106<=i<=115) else 'Right'

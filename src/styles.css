@@ -443,3 +443,14 @@ dialog.gallery,dialog.figure{width:min(920px,94vw)}
 .searchRow i{width:9px;height:9px;flex-shrink:0;border-radius:100%}
 .searchRow.matchKey,.searchRow:hover{background:var(--hover);color:var(--accent)}
 .searchRow.matchKey{box-shadow:inset 3px 0 var(--teal)}
+.relatedViews,.overviewRelations{margin-top:22px}
+.relatedViews h3,.overviewRelations h3{margin:0 0 11px}
+.relatedViews>div{display:flex;flex-wrap:wrap;gap:7px}
+.relatedViews button{background:var(--active);color:var(--accent);border-radius:8px;gap:3px;padding:8px 9px 8px 11px;font-size:12px;font-weight:605;min-height:36px;text-align:left;overflow-wrap:anywhere}
+.relatedViews button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.relatedViews svg,.overviewRelations svg{flex-shrink:0}
+.overviewRelations>button:not(.textLink){display:block;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid var(--line);border-radius:0}
+.overviewRelations strong{display:flex;place-items:center;justify-content:space-between;font-size:13px;font-weight:630;line-height:1.55}
+.overviewRelations span{display:block;color:var(--text);font-size:13px;line-height:1.56;margin-top:3px}
+.overviewRelations button:hover strong{color:var(--accent)}
+@media(max-width:760px){.relatedViews button,.mapKey button{min-height:42px}}

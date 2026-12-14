@@ -8,6 +8,7 @@
     "build": "npm test && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --experimental-strip-types scripts/validate.mts",
+    "test:search": "node --experimental-strip-types scripts/validate-search.mts",
     "test:ui": "playwright test"
   },
   "engines": {

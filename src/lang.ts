@@ -1,6 +1,6 @@
 import {createContext,useContext} from 'react'
 import {mappedLabels} from './mappedData.ts'
-import {notes,captions,relationshipNotes} from './locales.ts'
+import {notes,captions,relationshipNotes} from './mappedData.ts'
 import {byId,byGroup,plates} from './atlas.ts'
 export type Lang='en'|'pl'|'de'
 export const LangContext=createContext<Lang>('en')

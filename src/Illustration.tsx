@@ -14,7 +14,7 @@ const lines:Record<string,React.ReactNode>={
  arteries:<><path d="M17 32q8-8 3-13t1-9L15 3m6 7 6-7M19 21Q3 10 6 6m14 15q14-5 14-15M12 16l-8-1m24 2 9-3M11 13l1-7m16 10V9M20 24 9 26m11-2 11 2"/></>,
  senses:<><path d="M3 18q17-23 34 0-17 23-34 0Z"/><circle cx="20" cy="18" r="7"/><circle cx="20" cy="18" r="3"/></>
 }
-const alias:Record<string,string>={motorareas:'gyri',fields:'gyri',mnitemporal:'limbic',bundles:'white',association:'white',brodmann:'gyri',corticalmap:'gyri',deepmap:'basal',subcortex:'basal',meninges:'white',sulci:'gyri',veins:'arteries',nuclei:'basal',pns:'cn',tracts:'cord'}
+const alias:Record<string,string>={motorareas:'gyri',fields:'gyri',mnitemporal:'limbic',bundles:'white',association:'white',brodmann:'gyri',corticalmap:'gyri',deepmap:'basal',radiations:'white',subcortex:'basal',meninges:'white',sulci:'gyri',veins:'arteries',nuclei:'basal',pns:'cn',tracts:'cord'}
 export function Illustration({id}:{id:string}){
  const c=byGroup[id].color
  return <svg className="thumb" viewBox="0 0 41 36" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" style={{fill:'color-mix(in srgb,'+c+' 68%,white)',stroke:'color-mix(in srgb,'+c+' 76%,#353448)'}}>{lines[alias[id]??id]}</svg>

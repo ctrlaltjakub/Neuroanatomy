@@ -1,3 +1,6 @@
+import {raw as baseEntries} from './entries.ts'
+import {notes as baseNotes,relationshipNotes as baseLinks} from './locales.ts'
+export {captions} from './locales.ts'
 import {mapGroups} from './maps.ts'
 // Adapt the multilingual records to the same entry schema as the original atlas.
 export const mappedEntries=mapGroups.map(g=>[
@@ -9,3 +12,6 @@ export const mappedNotes=items.map(e=>[e.id,e.name[1],e.name[2],e.text[1],e.task
 export const mappedLinks=items.flatMap(e=>e.links.map(([id,d])=>[e.id+'.'+id,d[1],d[2]].join('|'))).join('\n')
 export const mappedCollections=mapGroups.map(g=>[g.key,g.alt,g.pins,g.figs,...g.summary].join('|')).join('\n')
 export const mappedLabels=mapGroups.map(g=>[g.key,g.name[1],g.name[2]].join('|')).join('\n')
+export const raw=baseEntries+mappedEntries
+export const notes=baseNotes+mappedNotes
+export const relationshipNotes=baseLinks+mappedLinks
