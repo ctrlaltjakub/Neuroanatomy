@@ -50,3 +50,23 @@ https://neurovault.org/images/1557/
 https://neurovault.org/collections/291/
 The same Brodmann label across multiple gyri has been combined by side.
 These historical approximations have gaps and may be discontinuous.
+
+Illustrated view
+The cortical cutaways (cortex.gz) are original educational projections on
+the SPL-NAC gyri. They use an ANTs SyN transform via the MNI152NLin6Asym
+T1 reference from TemplateFlow. The shape of a gyrus constrains the mapped
+fields. A separately drawn motor guide follows the precentral gyrus. Tiny
+regions use anchors near their template voxels. Registration and smoothing
+can displace or omit parts of a field. Borders and cut faces are illustrative.
+The source atlas meshes remain available from the viewer's Source control.
+https://www.templateflow.org/
+https://github.com/templateflow/tpl-MNI152NLin6Asym
+https://doi.org/10.1038/s41592-022-01681-2
+The T1 template itself is not redistributed.
+
+illustrations.gz contains bilateral spline study models placed using SPL,
+Harvard-Oxford, Jülich, CIT168 and JHU anatomical references. Surface grooves
+are illustrative. The internal capsule depiction is a regional diagram and
+does not represent individual fibers. The corresponding source notices in
+SLICER.txt, SPL-README.md, CIT168.txt and this document apply.
+The companion relief files store per-vertex shading, without new labels.

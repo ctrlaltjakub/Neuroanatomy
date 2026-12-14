@@ -2,12 +2,31 @@ import {readFileSync,existsSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import {entries,plates,references,missing} from '../src/atlas.ts'
+import {corticalFamily} from '../src/cortex.ts'
 import {unpack} from '../src/geometry.ts'
 import sides from '../src/mapSides.json' with {type:'json'}
-const all=new Set<number>()
+const all=new Set<number>(),sizes=new Map<number,number>()
+const bounds=new Map<number,[number[],number[]]>()
+function extents(p:Float32Array):[number[],number[]]{
+ const low=[Infinity,Infinity,Infinity],high=low.map(x=>-x)
+ for(let i=0;i<p.length;i++){
+  low[i%3]=Math.min(low[i%3],p[i]);high[i%3]=Math.max(high[i%3],p[i])
+ }
+ return [low,high]
+}
 for(const kind of ['brain','systems','subcortex','maps']){
  const buf=gunzipSync(readFileSync('public/models/'+kind+'.gz'))
  const parts=unpack(Uint8Array.from(buf).buffer)
+ const relief=gunzipSync(readFileSync('public/models/'+kind+'-relief.gz'))
+ let at=0
+ for(const {key,p} of parts){
+  assert.equal(relief.readUInt32LE(at),key)
+  assert.equal(relief.readUInt32LE(at+4),p.length/3)
+  sizes.set(key,p.length/3)
+  bounds.set(key,extents(p))
+  at+=8+p.length/3
+ }
+ assert.equal(at,relief.length)
  console.log(kind,parts.length,'surfaces')
  for (const {key,p,indices} of parts){
   assert(p.length>0&&indices.length>0&&p.every(Number.isFinite)&&indices.every(i=>i<p.length/3),String(key))
@@ -24,6 +43,38 @@ for(const kind of ['brain','systems','subcortex','maps']){
   }
  }
 }
+const illustrated=unpack(Uint8Array.from(gunzipSync(readFileSync('public/models/illustrations.gz'))).buffer)
+const unique=new Set<number>()
+for(const {key,p,indices} of illustrated){
+ assert(!unique.has(key)&&all.has(key));unique.add(key)
+ assert(p.length>0&&indices.length>0&&p.every(Number.isFinite)&&indices.every(i=>i<p.length/3),String(key))
+ const original=bounds.get(key)!,drawn=extents(p)
+ assert.equal(Math.sign(drawn[0][2]+drawn[1][2]),Math.sign(original[0][2]+original[1][2]))
+ for(let i=0;i<2;i++)for(let j=0;j<3;j++)assert(Math.abs(original[i][j]-drawn[i][j])<4,'outline drift '+key)
+}
+assert.equal(unique.size,44)
+const overlays=gunzipSync(readFileSync('public/models/cortex.gz'))
+const painted=new Set<number>(),parcels=new Set<string>()
+let offset=0
+while(offset<overlays.length){
+ const family=overlays.readUInt32LE(offset),gyrus=overlays.readUInt32LE(offset+4),count=overlays.readUInt32LE(offset+8)
+ const parcel=family+'-'+gyrus
+ assert(!parcels.has(parcel));parcels.add(parcel)
+ assert(gyrus>=1000&&gyrus<=2035)
+ assert.equal(count,sizes.get(gyrus))
+ offset+=12
+ for(let i=0;i<count;i++){
+  const label=overlays[offset++],weight=overlays[offset++]
+  assert(weight>0)
+  if(!label)continue
+  const key=family+label
+  assert.equal((sides as Record<number,string>)[key],gyrus<2000?'Left':'Right','cortex side '+key)
+  painted.add(key)
+ }
+}
+assert.equal(offset,overlays.length)
+assert.deepEqual(painted,new Set([...all].filter(k=>corticalFamily([k]))))
+console.log(painted.size,'cortical fields by side,',unique.size,'lofted study models')
 assert.deepEqual(new Set(entries.flatMap(e=>e.ids.filter(k=>k>=40000))),new Set([...all].filter(k=>k>=40000)),'Every map surface must be reachable')
 const errors=[...missing]
 for(const entry of entries){

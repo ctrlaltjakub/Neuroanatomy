@@ -454,3 +454,11 @@ dialog.gallery,dialog.figure{width:min(920px,94vw)}
 .overviewRelations span{display:block;color:var(--text);font-size:13px;line-height:1.56;margin-top:3px}
 .overviewRelations button:hover strong{color:var(--accent)}
 @media(max-width:760px){.relatedViews button,.mapKey button{min-height:42px}}
+button.renderMode{width:auto;font-size:12px;font-weight:600;letter-spacing:-.01em;padding:0 12px}
+button.renderMode[aria-pressed=true]{color:var(--accent);background:var(--surface)}
+@container (max-width:530px){
+ button.renderMode{font-size:11.5px;padding:0 8px}
+}
+@container (max-width:345px){
+ .upper button.renderMode{font-size:10px;padding:0 4px}
+}

@@ -3,6 +3,8 @@ import {acceleratedRaycast,computeBoundsTree} from 'three-mesh-bvh'
 import {contextFor,contextTint,localIds,focusColor,siblings} from './context'
 import {citKeys,regionViews,binary,byId,meshEntry,surface,membersByMesh,memberColor,type Entry} from './atlas'
 import mapSides from './mapSides.json' with {type:'json'}
+import {corticalFamily,paintedCortex} from './cortex.ts'
+import {occlusion,refine} from './sculpt.ts'
 import {unpack} from './geometry'
 
 export const views:Record<string,[number,number]>={
@@ -23,7 +25,41 @@ const openingAngles:Record<string,[number,number]>={
  'group-deepmap':[-.39,-.79],'group-radiations':[0,-.79],
  'group-motorareas':[.39,-1.18],'group-association':[-.39,.79],'group-bundles':[.39,-.79],'group-mnitemporal':[.79,0],
 }
-export type Options={opacity?:number;nuclei?:boolean;detail?:boolean;item:Entry;isolate:boolean;layer:string;half:string;labels:boolean;dark:boolean}
+// Starting poses chosen for visible coloured area on the cortical cutaways.
+const illustrated:Record<string,[number,number]>={
+ 'regions-motor':[0.24,0.245],'regions-secondarymotor':[-0.28,0.97],'regions-medialmotor':[-0.5,-0.96],'regions-jprimary':[1.5,0],
+ 'regions-sensory':[-.12,.15],'regions-s1c':[1,-0.48],'regions-s2c':[0,0.48],'regions-visual':[0.63,-0.44],
+ 'regions-a1c':[0,0.48],'regions-aips':[-0.5,0],'regions-parinferior':[0,0.48],'regions-parsuperior':[1,0.96],
+ 'regions-posteriorinsula':[0.5,0],'regions-auditory':[0,0.51],'regions-opercula':[-0.5,1.44],'regions-fusiformmap':[0,-1.44],
+ 'regions-hcingulate':[-0.5,-0.96],'regions-hvisual':[1.5,0],'regions-hpara':[0,0.96],'regions-sensorimotor':[0.5,0],
+ 'regions-extrastriate':[0.5,-0.48],'regions-auditoryassociation':[0,0.48],'regions-dorsolateral':[0,0.48],'regions-prefrontal':[-0.5,-0.48],
+ 'regions-parietalassociation':[0,0.96],'group-motorareas':[0,0.96],'group-fields':[1,0.48],'group-brodmann':[0,-0.48],
+ 'group-corticalmap':[0,-0.48],'primarymotor':[0.18,0.15],'pmd':[-0.5,0.96],'smaproper':[.1,1.3],
+ 'presma':[0,1.44],'ba4a':[0.5,0.96],'ba4p':[0.5,-0.48],'ba6j':[0.5,0.96],
+ 'ba2j':[0.5,-0.48],'ba3a':[-1,0.48],'ba3b':[-1.5,0.48],'op1':[-0.5,-1.44],
+ 'op2':[0,0.48],'op3':[0,0.48],'jv1':[1.5,-0.48],'jv2':[1.5,0],
+ 'jv3':[0,-0.48],'jv4':[-0.5,-0.96],'jv5':[0.5,0],'te10':[-0.5,0.96],
+ 'j44':[0.5,0],'hip1':[0,0],'hip3':[0.5,-0.48],'pfcm':[0.5,-0.48],
+ 'pga':[0,0],'f5ci':[0,-0.48],'f5l':[-1,0.96],'f5m':[-0.5,0.96],
+ 'f7a':[0.5,0.48],'f7m':[1.5,-0.48],'f7pc':[0.5,0],'f7p':[1.5,0.48],
+ 'ba3':[-0.5,0.48],'ba4':[1.5,0],'ba5':[0,0.48],'ba6':[-0.5,1.44],
+ 'ba7':[1,0.48],'ba8':[-0.5,0.96],'ba9':[0,0.48],'ba10':[-1,0],
+ 'ba11':[-0.5,-0.96],'ba13':[0,0.48],'ba17':[1,-0.48],'ba18':[1.5,0],
+ 'ba19':[0.5,0],'ba20':[0,-0.48],'ba22':[0,0.48],'ba23':[0,-0.48],
+ 'ba24':[0.5,-0.48],'ba25':[0.5,-0.96],'ba28':[0,1.44],'ba29':[-1,0],
+ 'ba30':[-1,0.48],'ba31':[-0.5,0],'ba33':[0,-1.44],'ba34':[0.5,0.48],
+ 'ba35':[0,0.96],'ba36':[0.5,-1.44],'ba38':[-0.5,-0.48],'ba41':[0,0.48],
+ 'ba43':[0,0],'hpf':[-1,0],'hinsula':[0,0.48],'hsfg':[1,0.96],
+ 'hita':[0,0],'hitp':[0,-0.48],'hspl':[0.5,0.48],'hsmp':[0.5,0],
+ 'hangular':[0.5,0],'hloct':[1,0.48],'hlocb':[0,0],'hfrontal':[0,-1.44],
+ 'hsm':[0,-0.96],'hsub':[1.5,0.96],'hacc':[0.5,-0.96],'hpcc':[-1,-0.96],
+ 'hprec':[-1,0.48],'hcun':[0,-0.96],'horb':[-0.5,-0.96],'hparaa':[0.5,0.96],
+ 'hparap':[-0.5,0.96],'hling':[-1,-0.96],'fusa':[0.5,0],'fusp':[0,-1.44],
+ 'fust':[-0.5,-0.96],'fusocc':[-0.5,-0.96],'centralop':[-0.5,1.44],'parop':[0.5,0.48],
+ 'polare':[0,0.48],'planum':[-0.5,0.96],'hpoc':[1,0],'regions-language':[0.1,0.1],
+ 'regions-speech':[0,0.13],
+}
+export type Options={raw?:boolean;opacity?:number;nuclei?:boolean;detail?:boolean;item:Entry;isolate:boolean;layer:string;half:string;labels:boolean;dark:boolean}
 type Leader={x:number;y:number;hidden:boolean;opacity:number}
 export type Point={visibility:number;color?:string;id:string;leaders:Leader[];endX:number;endY:number}
 export type Frame={points:Point[];axes:{x:number;y:number;z:number;label:string}[];view:string;zoom:number}
@@ -41,13 +77,26 @@ const layerOf=(e:Entry)=>{
  return 'deep'
 }
 const banks:Record<string,Promise<Map<number,T.BufferGeometry>>>={}
-function loadBank(name:string){
- return banks[name]??=(async()=>{
+let art:Promise<Map<number,ReturnType<typeof unpack>[number]>>|undefined
+function illustrations(){
+ return art??=binary('illustrations').then(buf=>new Map(unpack(buf).map(m=>[m.key,m]))).catch(err=>{art=undefined;throw err})
+}
+function loadBank(name:string,raw=false){
+ const id=raw?name+'-source':name
+ return banks[id]??=(async()=>{
   const geometry=new Map<number,T.BufferGeometry>()
-  for(const {key,p,ao,indices} of unpack(await binary(name))){
+  const [buf,relief,drawings]=await Promise.all([binary(name),occlusion(name).catch(()=>undefined),
+   !raw&&name!=='systems'?illustrations().catch(()=>undefined):undefined])
+  for(const base of unpack(buf)){
+   const drawing=drawings?.get(base.key)
+   const {key,p,ao,indices}=drawing??base
+   if(!raw&&!drawing)refine(key,p,indices)
+   const occ=drawing?undefined:relief?.get(key)
+   if(occ?.length===ao.length)for(let i=0;i<ao.length;i++)ao[i]=Math.max(.15,Math.min(1,ao[i]+.055)*(1-.68*occ[i]/255))
    const g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(p,3))
    g.setAttribute('ao',new T.BufferAttribute(ao,1))
+   g.setAttribute('border',new T.BufferAttribute(new Float32Array(ao.length).fill(1),1))
    g.setIndex(new T.BufferAttribute(indices,1))
    g.computeVertexNormals()
    g.computeBoundingBox()
@@ -55,43 +104,61 @@ function loadBank(name:string){
    geometry.set(key,g)
   }
   return geometry
- })().catch(e=>{delete banks[name];throw e})
+ })().catch(e=>{delete banks[id];throw e})
 }
 function material(rearPlane:T.Vector4){
  return new T.ShaderMaterial({
-  uniforms:{rearPlane:{value:rearPlane},rearAlpha:{value:0},tint:{value:new T.Color()},aoPower:{value:1},alpha:{value:1},highlight:{value:0},crease:{value:0}},
+  uniforms:{section:{value:0},cutMin:{value:v()},cutMax:{value:v()},gloss:{value:0},rearPlane:{value:rearPlane},rearAlpha:{value:0},tint:{value:new T.Color()},aoPower:{value:1},alpha:{value:1},highlight:{value:0},crease:{value:0}},
   vertexShader:`
-   attribute float ao;
-   varying float shade;
+   attribute float ao,border;
+   varying float shade,edge;
    varying vec3 norm, pos;
    void main(){
     norm=normalMatrix*normal;
-    shade=ao;
+    shade=ao;edge=border;
     pos=(modelMatrix*vec4(position,1.)).xyz;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
   fragmentShader:`
-   varying float shade;
+   varying float shade,edge;
    varying vec3 norm, pos;
-   uniform vec3 tint;
+   uniform vec3 tint,cutMin,cutMax;
+   uniform float section;
    uniform vec4 rearPlane;
    uniform float rearAlpha;
-   uniform float alpha,aoPower,highlight,crease;
+   uniform float alpha,aoPower,highlight,crease,gloss;
    float random(vec3 p){
     p=fract(p*.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z);
    }
    void main(){
+    // A rounded cut around the coloured piece, in anatomical coordinates.
+    // The clipping surface never intersects the active field.
+    float cut=length(max(max(cutMin-pos,pos-cutMax),vec3(0.)));
+    if(section>0. && cut>section)discard;
     vec3 n=normalize(norm);
     if(!gl_FrontFacing)n=-n;
-    vec3 l=normalize(vec3(-.44,.78,.70));
-    float diff=clamp(dot(n,l)*.62+.42,0.,1.);
+    vec3 l=normalize(vec3(-.49,.73,.68));
+    float diff=clamp(dot(n,l)*.63+.43,0.,1.);
+    float bounce=max(0.,dot(n,normalize(vec3(.68,-.25,.67))));
+    float edgeLight=pow(max(0.,dot(n,normalize(vec3(.56,.64,-.15)))),3.);
     float rim=pow(1.-abs(n.z),2.3);
-    float spec=pow(max(0.,dot(n,normalize(vec3(-.38,.55,1.)))),15.);
+    float spec=pow(max(0.,dot(n,normalize(vec3(-.38,.55,1.)))),mix(14.,42.,gloss));
     float a=mix(1.,shade,aoPower);
-    vec3 rgb=tint*(.68+diff*.39)+vec3(.11,.105,.10)*spec+.12*rim+vec3(.01,.02,.04)*(1.-diff);
-    rgb=mix(rgb, rgb*vec3(.53,.43,.45), (1.-a)*1.62);
+    vec3 shadow=tint*vec3(.56,.48,.51)+vec3(.027,.035,.051);
+    vec3 lit=tint*vec3(1.05,1.026,1.)+vec3(.035,.032,.029);
+    vec3 rgb=mix(shadow,lit,diff)+vec3(.048,.06,.073)*bounce;
+    rgb+=vec3(.11,.105,.093)*(spec*(.96+gloss)+edgeLight*1.25);
+    rgb*=mix(vec3(.33,.23,.26),vec3(1.),a);
+    rgb+=rim*(vec3(.035,.025,.02)-.14*rgb);
     float wrinkle=sin(pos.y*5.1+sin(pos.x*.29)*1.8+sin(pos.z*.33)*2.+pos.x*1.1);
-    rgb+=crease*wrinkle*.025+.026*(random(floor(pos*9.))-.5);
+    rgb+=crease*wrinkle*.037+.014*(random(floor(pos*9.))-.5);
+    float outline=1.-smoothstep(0.,min(.95,max(.001,fwidth(edge)*1.75)),edge);
+    rgb=mix(rgb,vec3(1.,.945,.84)*(.45+.55*a),.77*outline);
+    if(section>0.){
+     if(!gl_FrontFacing)rgb=vec3(.94,.813,.683)*(.83+.17*diff);
+     float band=smoothstep(section-1.25,section-.25,cut);
+     rgb=mix(rgb,vec3(.71,.535,.385)*(.79+.23*a),.63*band);
+    }
     rgb+=highlight*vec3(.06,.055,.04);
     // Only the portion farther than the focus can gain opacity. A mesh
     // spanning both sides is evaluated at the fragment, not at its centroid.
@@ -190,17 +257,26 @@ export class Viewer{
   const memberMap=group?membersByMesh(item):null
   const activeIds=options.detail&&item.extra?item.extra:item.ids
   const next=group?'group':layer==='auto'?layerOf(item):layer
-  const bank=layer!=='auto'?'brain':activeIds[0]>=40000?'maps':activeIds[0]>=30000?'subcortex':activeIds[0]>=10000?'systems':'brain'
+  const family=layer==='auto'&&!options.raw?corticalFamily(activeIds):0
+  const bank=family?'cortex':layer!=='auto'?'brain':activeIds[0]>=40000?'maps':activeIds[0]>=30000?'subcortex':activeIds[0]>=10000?'systems':'brain'
   const prev=this.options
-  const refit=prev.half!==half||prev.detail!==options.detail||isolate!==prev.isolate||prev.layer!==layer||this.layer!==next||prev.item!==item&& (isolate||next!=='surface'||landmarkChange(item))
+  const refit=prev.raw!==options.raw||prev.half!==half||prev.detail!==options.detail||isolate!==prev.isolate||prev.layer!==layer||this.layer!==next||prev.item!==item&& (isolate||next!=='surface'||landmarkChange(item))
   this.options=options
   this.layer=next
   try{
    if(!this.meshes.has(activeIds[0])&&layer==='auto')this.onState('loading')
-   const geos=await loadBank(bank)
+   const geos=family?await paintedCortex(await loadBank('brain'),family):await loadBank(bank,options.raw)
+   const backing=new Set<number>()
+   const pieces={Left:new T.Box3(),Right:new T.Box3()}
+   if(family&&!isolate)for(const id of activeIds){
+    const field=geos.get(id)!
+    const hemi=side(id,field)==='Left'?'Left':'Right'
+    pieces[hemi].union(field.boundingBox!)
+    for(const k of field.userData.parents)backing.add(k)
+   }
    if(this.token!==token)return
    this.pickable=[];this.partners=[];this.secondary=[];this.hover=''
-   const context=layer==='auto'&&!isolate&&!group&&next!=='surface'&&((options.opacity??1)>0)
+   const context=!family&&layer==='auto'&&!isolate&&!group&&next!=='surface'&&((options.opacity??1)>0)
    const internal=item.id==='thalamus'&&layer==='auto'&&options.nuclei!==false
    const nuclei=internal?membersByMesh(regionViews.thalamus):null
    const otherNuclei=siblings(item.id)&&context?membersByMesh(regionViews.thalamus):null
@@ -279,12 +355,15 @@ export class Viewer{
      visible=!isolate&&(!!nearby||outline)
      ghost=true
     }
+    const support=backing.has(key)
+    if(family){visible=sel||support;ghost=false}
     if(!visible)continue
     let mesh=this.meshes.get(key)
     if(!mesh){
      mesh=new T.Mesh(g,material(this.rearPlane))
      mesh.raycast=acceleratedRaycast;this.scene.add(mesh);this.meshes.set(key,mesh)
     }
+    mesh.geometry=g
     mesh.visible=true
     let target=mainSurface?s??region:region??s
     if(sel)target=group?memberMap!.get(key):item
@@ -300,6 +379,14 @@ export class Viewer{
     if(!mainSurface&&next==='arterial'&&!sel&&!nearby&&match)tint.setRGB(.86,.61,.59)
     if(!mainSurface&&next==='veins'&&!sel&&!nearby&&match)tint.setRGB(.48,.71,.88)
     if(ghost&&!nearby&&!(context&&match&&['arterial','veins'].includes(next)))tint.setRGB(.53,.65,.71)
+    u.section.value=0
+    if(support){
+     const piece=pieces[key<2000?'Left':'Right']
+     const pad=T.MathUtils.clamp(piece.getSize(v()).length()*.15,4,13)
+     u.cutMin.value.copy(piece.min);u.cutMax.value.copy(piece.max)
+     u.section.value=pad
+     tint.setRGB(.935,.845,.76)
+    }
     const internalAlpha=internal&&sel
     const relative=!!nearby||ghost&&context&&match&&bank==='systems'&&['arterial','veins'].includes(next)
     const backgroundAlpha=bank==='brain'||bank==='maps'?.009:match?.072:.022
@@ -314,24 +401,30 @@ export class Viewer{
       : match ? .36 : .155
     u.rearAlpha.value=ghost?Math.min(.94,rearOpacity*(options.opacity??1)):0
     u.tint.value.copy(tint);u.alpha.value=internalAlpha?.68:ghost?backgroundAlpha*(dark?1.38:1)*(options.opacity??1):1;u.highlight.value=0
-    u.aoPower.value=ghost?.4:isolate?.56:1
+    if(support)u.alpha.value=Math.min(1,options.opacity??1)
+    u.aoPower.value=ghost?.4:family?.86:isolate?.78:1
+    u.gloss.value=key>=20000&&key<30000?1:key>=10000&&key<20000?.55:.15
     u.crease.value=key>=300&&key<369?1:0
     // The stencil is cleared for each frame. Selected triangles mark exactly
     // the pixels to protect, even if a related structure is closer to the eye.
-    mat.transparent=ghost||internalAlpha;mat.depthWrite=!mat.transparent
+    const fadeSupport=support&&u.alpha.value<1
+    mat.transparent=ghost||internalAlpha||fadeSupport;mat.depthWrite=!mat.transparent
     mat.side=mat.transparent?T.FrontSide:T.DoubleSide
-    mat.stencilWrite=true;mat.stencilRef=ghost?0:1
-    mat.stencilFunc=ghost?T.EqualStencilFunc:T.AlwaysStencilFunc
-    mat.stencilZPass=ghost?T.KeepStencilOp:T.ReplaceStencilOp
+    mat.stencilWrite=true;mat.stencilRef=ghost||fadeSupport?0:1
+    mat.stencilFunc=ghost||fadeSupport?T.EqualStencilFunc:T.AlwaysStencilFunc
+    mat.stencilZPass=ghost||fadeSupport?T.KeepStencilOp:T.ReplaceStencilOp
     mat.depthTest=!(sel&&landmark&&!group)
-    mesh.renderOrder=ghost?relative?3:2:0
+    // Paint the exact surface, with a small depth bias to eliminate fighting
+    // between a coloured field and its neutral backing gyrus.
+    mat.polygonOffset=support;mat.polygonOffsetFactor=2;mat.polygonOffsetUnits=9
+    mesh.renderOrder=ghost?relative?3:2:family&&sel?1:0
     mesh.userData={key,target:target?.id??'',sel,ghost,adjacent:!!adjacent}
     if(relative){
      this.secondary.push(mesh)
      if(nearby)this.partners.push(mesh)
     }
     if(!group&&!context&&ghost&&!outer&&region&&match)fit.union(g.boundingBox!)
-    if(!ghost){
+    if(!ghost&&!support){
      fit.union(g.boundingBox!)
      if(target)this.pickable.push(mesh)
      if(sel)selected.union(g.boundingBox!)
@@ -352,21 +445,31 @@ export class Viewer{
      if(focus&&bank==='brain')this.span=T.MathUtils.clamp(this.span+Math.min(19,longest*.48),15,203)
      if(context&&item.id==='willis')this.span*=.74
      if(context&&bank==='subcortex')this.span=Math.max(16,this.span+8)
-     // Widely separated left and right targets initially overlap in profile.
-     // Use the size of one side to set the preferred field of view.
-     if(this.pairFit)this.span=Math.min(this.span,Math.max(local*4.9,z*.53))
-     if(group&&bank==='maps'&&half==='Both'&&z>local*1.35){
-      this.pairFit=true
-      this.span=Math.max(1.02*local,z*.55)
+     if(family||group&&bank==='maps'&&half==='Both'&&z>local*1.35)this.pairFit=true
+     if(this.pairFit){
+      // Fit once using the actual vertices. The farthest vertex from the
+      // orbit centre bounds every rotation without changing magnification.
+      let radius2=0
+      const p=v()
+      for(const m of this.pickable){
+       const points=m.geometry.getAttribute('position')
+       for(let i=0;i<points.count;i++){
+        p.fromBufferAttribute(points,i)
+        radius2=Math.max(radius2,p.distanceToSquared(this.center))
+       }
+      }
+      const diameter=2*Math.sqrt(radius2)
+      const pad=family&&!isolate?Math.min(21,Math.max(8,local*.4)):0
+      this.span=Math.max(12,diameter*(family?1.09:group?1.02:1.16)+pad)
      }
     }
     this.zoom=1;this.pan.set(0,0,0)
-    if(group)this.span*=1.22
+    if(group&&!family)this.span*=1.22
     if(bank==='maps'&&!group)this.span=Math.max(15,this.span+5)
     if(mainSurface&&!isolate){this.center.set(0,4,0);this.span=210}
-    if(prev.item!==item||prev.layer!==layer||prev.detail!==options.detail||prev.half!==half){
+    if(prev.raw!==options.raw||prev.item!==item||prev.layer!==layer||prev.detail!==options.detail||prev.half!==half){
      if(half!=='Both')this.setView(half+' lateral')
-     else if(openingAngles[item.id]&&layer==='auto')this.openingView()
+     else if(family||openingAngles[item.id]&&layer==='auto')this.openingView()
      else if(this.pairFit)this.setView('Left lateral')
      else if(bank==='systems')this.setView(next==='arterial'||activeIds[0]>=20000&&activeIds[0]<20600&&item.group!=='veins'?'Inferior':item.group==='veins'||item.group==='meninges'?'Left lateral':'Anterior')
      else if(['fusiform','rectus','orbit','collateral','lingual','itg'].includes(item.id))this.setView('Inferior')
@@ -385,9 +488,11 @@ export class Viewer{
  }
  openingView(){
   const {item,half}=this.options
-  if(half==='Both'&&openingAngles[item.id]){
+  const cortical=this.options.layer==='auto'&&!this.options.raw&&corticalFamily(item.ids)
+  const initial=cortical?illustrated[item.id]??[0,.095]:openingAngles[item.id]
+  if(half==='Both'&&initial){
    this.viewSide=1
-   ;[this.az,this.el]=openingAngles[item.id]
+   ;[this.az,this.el]=initial
    this.pan.set(0,0,0)
    this.schedule()
   }else this.setView(half==='Right'?'Right lateral':'Left lateral')
@@ -402,7 +507,12 @@ export class Viewer{
  }
  fitContext=()=>{
   const all=new T.Box3()
-  for(const m of this.meshes.values())if(m.visible)all.union(m.geometry.boundingBox!)
+  for(const m of this.meshes.values())if(m.visible){
+   const {section,cutMin,cutMax}=m.material.uniforms
+   const box=m.geometry.boundingBox!.clone()
+   if(section.value>0)box.intersect(new T.Box3().set(cutMin.value,cutMax.value).expandByScalar(section.value))
+   all.union(box)
+  }
   if(all.isEmpty())return
   const projected=all.clone().applyMatrix4(this.camera.matrixWorldInverse)
   const span=projected.getSize(v()),delta=all.getCenter(v()).sub(this.center)
@@ -421,15 +531,11 @@ export class Viewer{
   const dir=v(Math.sin(this.az)*Math.cos(this.el),Math.sin(this.el),Math.cos(this.az)*Math.cos(this.el))
   const right=v(Math.cos(this.az),0,-Math.sin(this.az)),up=v().crossVectors(dir,right)
   if(this.options.item.ids[0]<10000){const angle=-.164*dir.z;right.applyAxisAngle(dir,angle);up.applyAxisAngle(dir,angle)}
-  let span=this.span
-  if(this.pairFit){
-   // As the pair separates in projection, expand the frame continuously
-   // just enough for both sides. Manual zoom is applied to this fit.
-   const projected=(axis:T.Vector3)=>Math.abs(axis.x)*this.size.x+Math.abs(axis.y)*this.size.y+Math.abs(axis.z)*this.size.z
-   span=Math.max(span,1.26*projected(right),1.26*projected(up))
-  }
+  // Projection depends only on model fit, viewport and explicit zoom.
+  const span=this.span
   this.scale=(exterior?Math.min(w/(w<480?213:221),h/(tight?234:246)):Math.min(w,h*(tight?.78:.8))/span)*this.zoom
   cam.left=-w/(2*this.scale);cam.right=-cam.left;cam.top=h/(2*this.scale);cam.bottom=-cam.top
+  if(this.canvas.dataset)this.canvas.dataset.scale=String(w/(cam.right-cam.left))
   const center=this.center.clone().addScaledVector(right,this.pan.x).addScaledVector(up,this.pan.y-lift/this.scale)
   cam.up.copy(up);cam.position.copy(center).addScaledVector(dir,900);cam.lookAt(center);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   // dir points from the model to the eye. The positive half-space is
@@ -680,7 +786,8 @@ export class Viewer{
   if(this.pointers.size===2){
    const q=[...this.pointers.values()].find(i=>i!==p)!
    const l=Math.hypot(q.x-p.x,q.y-p.y)
-   if(l>2)this.scaleBy(Math.hypot(q.x-e.clientX,q.y-e.clientY)/l)
+   const distance=Math.hypot(q.x-e.clientX,q.y-e.clientY)
+   if(l>8&&distance>8)this.scaleBy(distance/l)
    this.pan.x-=dx/this.scale/2;this.pan.y+=dy/this.scale/2
   }else if(e.buttons===2||e.shiftKey){this.pan.x-=dx/this.scale;this.pan.y+=dy/this.scale;this.schedule()}
   else if(this.start.moved)this.rotate(dx*.008,dy*.008)

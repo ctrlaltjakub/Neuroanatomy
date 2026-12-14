@@ -6,3 +6,6 @@ https://creativecommons.org/licenses/by-sa/4.0/
 BodyParts3D, © The Database Center for Life Science. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
 Derived geometry has been extracted, reoriented, simplified, quantized, regrouped, and compressed.
 The different models have separate coordinate systems. They are illustrative and may omit branches.
+systems-relief.gz contains derived shading values for these same meshes and
+is distributed under the same CC BY-SA 4.0 terms. The illustrated view
+applies a constrained smoothing pass and studio lighting to these models.

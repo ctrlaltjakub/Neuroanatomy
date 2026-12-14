@@ -10,6 +10,7 @@ export function Stage({half,setHalf,item,pick,dark,full,setFull,openMenu,side,to
  const [frame,setFrame]=useState<Frame>({points:[],axes:[],view:'Left lateral',zoom:1})
  const [state,setState]=useState('loading')
  const [opacity,setOpacity]=useState(1),[nuclei,setNuclei]=useState(true)
+ const [raw,setRaw]=useState(false)
  const [detail,details]=useState(false)
  const [labels,setLabels]=useState(true),[isolate,setIsolate]=useState(false)
  const [layer,setLayer]=useState('auto')
@@ -21,7 +22,7 @@ export function Stage({half,setHalf,item,pick,dark,full,setFull,openMenu,side,to
   return ()=>viewer.current?.dispose()
  },[retry])
  useEffect(()=>{details(false);setNuclei(true);setIsolate(false);setLayer('auto');setMenu('')},[item])
- useEffect(()=>{viewer.current?.set({item,isolate,labels,half,layer,dark,detail,opacity,nuclei})},[item,isolate,labels,half,layer,dark,retry,detail,opacity,nuclei])
+ useEffect(()=>{viewer.current?.set({item,isolate,labels,half,layer,dark,detail,opacity,nuclei,raw})},[item,isolate,labels,half,layer,dark,retry,detail,opacity,nuclei,raw])
  useEffect(()=>{
   const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setMenu('')}
   window.addEventListener('keydown',escape);return ()=>window.removeEventListener('keydown',escape)
@@ -29,6 +30,8 @@ export function Stage({half,setHalf,item,pick,dark,full,setFull,openMenu,side,to
  const levels=[['auto',t('Follow selection','Według wyboru','Auswahl folgen')],['surface',t('Brain surface','Powierzchnia','Oberfläche')],['deep',t('Deep structures','Struktury głębokie','Tiefe Strukturen')],['csf',group('csf')]]
  const tag=t('Labels','Etykiety','Namen'),alone=t('Isolate','Izoluj','Isolieren'),layers=t('Layers','Warstwy','Ebenen')
  const reset=t('Reset view','Resetuj widok','Ansicht zurücksetzen')
+ const illustrated=t('Illustrated','Ilustracja','Illustration'),source=t('Source','Źródło','Original')
+ const modeNote=t('Illustrations simplify shapes and approximate field boundaries. Switch to Source for the atlas meshes.','Ilustracje upraszczają kształty i pokazują przybliżone granice pól. Wybierz Źródło, aby zobaczyć siatki atlasu.','Illustrationen vereinfachen Formen und Feldgrenzen. Unter Original siehst du die Atlasmodelle.')
  const expand=full?t('Exit fullscreen','Zamknij pełny ekran','Vollbild beenden'):t('Fullscreen','Pełny ekran','Vollbild')
  const toggle=(s:string)=>setMenu(menu===s?'':s)
  return <div className="stage">
@@ -53,6 +56,7 @@ export function Stage({half,setHalf,item,pick,dark,full,setFull,openMenu,side,to
    <button className="float viewSelect" onClick={()=>toggle('view')} aria-expanded={menu==='view'}><Box/>{group(frame.view)}<ChevronDown size={15}/></button>
    {item.id==='thalamus'&&layer==='auto'&&<button className="float viewSelect nucleusSwitch" aria-pressed={nuclei} onClick={()=>setNuclei(!nuclei)}><Eye/>{t('Nuclei','Jądra','Kerne')}</button>}
    {item.extra&&<button className="float viewSelect" onClick={()=>{details(!detail);setLayer('auto')}}>{detail?t('Main model','Model główny','Hauptmodell'):t('Detail model','Detale','Detailmodell')}</button>}
+   {!item.extra&&item.id!=='thalamus'&&<button className="float renderMode" title={modeNote} aria-pressed={!raw} onClick={()=>setRaw(!raw)}>{raw?source:illustrated}</button>}
    {menu==='view'&&<div className="popup viewMenu">{Object.keys(views).map(key=><button key={key} onClick={()=>{viewer.current?.setView(key);setMenu('')}}>{group(key)}{key===frame.view&&<Check/>}</button>)}</div>}
    <button className="float" style={{marginLeft:'auto'}} title={expand} aria-label={expand} onClick={setFull}>{full?<Minimize2/>:<Maximize2/>}</button>
   </div>
@@ -64,9 +68,14 @@ export function Stage({half,setHalf,item,pick,dark,full,setFull,openMenu,side,to
    <button aria-pressed={labels} onClick={()=>setLabels(!labels)} title={tag}><Tags/>{tag}</button>
    <button aria-pressed={isolate} onClick={()=>{setLayer('auto');setIsolate(!isolate)}} title={alone}><Focus/>{alone}</button>
    <button aria-expanded={menu==='layers'} aria-pressed={layer!=='auto'||half!=='Both'} onClick={()=>toggle('layers')} title={layers}><Layers/>{layers}</button>
-   <span/><button title={reset} aria-label={reset} onClick={()=>{setIsolate(false);setLayer('auto');setHalf('Both');setLabels(true);setOpacity(1);setNuclei(true);viewer.current?.reset()}}><RotateCcw/></button>
+   <span/><button title={reset} aria-label={reset} onClick={()=>{setIsolate(false);setLayer('auto');setHalf('Both');setLabels(true);setOpacity(1);setNuclei(true);setRaw(false);viewer.current?.reset()}}><RotateCcw/></button>
    {menu==='layers'&&<div className="popup layerMenu">
     <strong><Eye/>{layers}</strong>
+    <div className="segment rendering">
+     <button className={!raw?'on':''} onClick={()=>{setRaw(false);setMenu('')}}>{illustrated}</button>
+     <button className={raw?'on':''} onClick={()=>{setRaw(true);setMenu('')}}>{source}</button>
+    </div>
+    <p className="fine">{modeNote}</p>
     <div className="segment contextZoom">
      <button title={t('Zoom out','Pomniejsz','Verkleinern')} onClick={()=>viewer.current?.scaleBy(.72)}><Minus/></button>
      <button onClick={()=>{viewer.current?.fitContext();setMenu('')}}>{t('Fit visible','Pokaż całość','Einpassen')}</button>
