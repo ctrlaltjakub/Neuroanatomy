@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {Box,Layers3,Waypoints,BookOpen,Bookmark,Sun,Moon,ChevronDown,ChevronRight,ChevronLeft,Search,PanelLeftClose,Share2,Check,Info,ArrowUpRight,Expand,X,Menu,Library,Globe2,ScanLine,Brain,Activity,Stethoscope,MoveRight,ArrowDown,Link2,ZoomIn,ZoomOut,RotateCcw,ExternalLink,ArrowRight,Languages} from 'lucide-react'
 import {otherMaps,landmarkMaps} from './discovery'
 import {landmarks,byPart,upgraded} from './landmarks'
+import {localViews} from './mappedData'
 import {areas} from './regions'
 import {parents,regionViews,collections,collectionOf,memberColor,entries,byId,byGroup,groups,plates,references,type Entry} from './atlas'
 import {LangContext,useLang,noteMap,relationshipMap,type Lang} from './lang'
@@ -44,7 +45,7 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  const viaGroup=from&&byId[from]?.members?.includes(item.id)?from:''
  const parent=parents[item.id]?.includes(from)?from:parents[item.id]?.[0]
  const inRegions=!!regionView&&panel==='regions'
- const showMap=!!regionView&&item.ids[0]>=40000
+ const showMap=!!regionView&&(item.ids[0]>=40000||localViews.has(item.id))
  const [modal,open]=useState<Modal>(''),[language,setLanguage]=useState(false)
  const [side,setSide]=useState(true),[drawer,setDrawer]=useState(false),[full,setFull]=useState(false)
  const [mode,setMode]=useState(initial.get('view')==='mri'?'mri':'atlas')
@@ -264,7 +265,7 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
      </>}
      {panel==='overview'&&!isGroup&&<>
       {showMap&&<div className="mapKey">{regionView.members!.map(id=><button key={id} onClick={()=>visit(id)}><i style={{background:memberColor(regionView,id)}}/>{name(id)}<ChevronRight/></button>)}</div>}
-      {(local?local[offset]:item.text).split('¶').map((p,i)=><p key={i} className="intro">{p}</p>)}
+      {(local?local[offset]:item.text).split(/¶+/).map((p,i)=><p key={i} className="intro">{p}</p>)}
       {regionView&&!showMap&&<button className="explore" onClick={()=>explore(item.id)}><Layers3/>{item.id==='thalamus'?t('Explore thalamic regions','Podział wzgórza','Thalamusgebiete'):t('Explore regions','Zobacz obszary','Areale ansehen')}<small>{regionView.members!.length}</small><ChevronRight size={15}/></button>}
       <h3><Activity/>{t('Key functions','Główne funkcje','Funktionen')}</h3>
       <ul className="functions">{(local?local[offset+1].split('/'):item.tasks).map((text:string)=><li key={text}>{text}</li>)}</ul>

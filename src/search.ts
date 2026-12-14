@@ -91,7 +91,7 @@ export function intent(query:string){
 }
 const topic=(q:string)=>q
  .replace(/\b(?:left|right|bilateral|lewy|lewa|lewe|lewego|lewej|prawy|prawa|prawe|prawego|prawej|links|rechts|linke[rns]?|rechte[rns]?)\b/g,' ')
- .replace(/\b(?:show me|show|find|how does|what does|what is|where is|how to|in 3d|3d|anatomy of|the|pokaz|zeige)\b/g,' ')
+ .replace(/\b(?:show me|show|find|view|how does|what does|what is|where is|how to|in 3d|3d|anatomy of|the|as a whole|whole|entire|all of|primary and secondary|primary secondary|pokaz|zeige)\b/g,' ')
  .replace(/\b(?:damage to|damage|damaged|clinical|lesions?|symptoms|injury|uszkodzeni[aeu]|objawy|lasion|schadigung|symptome|connections|connected to|polaczenia|verbindungen|subdivisions|subregions|parts?|divisions|teile|unterteilung|podzial|czesci|functions?|funkcj[ae]|funktionen|funktion)\b/g,' ')
  .trim().replace(/ +/g,' ').replace(/^(?:of|von|des|der|in|after|to) | (?:of|do|does)$/g,'')
 // A bounded edit distance with adjacent transpositions. Keep short medical
@@ -132,7 +132,7 @@ export function lookup(query:string):SearchHit[]{
    const {norm,compact:s,importance:r}=f
    const gap=(s.length-compact.length)/Math.max(s.length,1)
    let rank=Infinity
-   if(s===requested)rank=r*.4+(raw===norm?0:.01)
+   if(s===requested)rank=r*.4+(raw===norm?0:.01)-(q!==raw?1:0)
    else if(s===compact)rank=r*.4+.04
    else if(isCode){
     if((' '+norm+' ').includes(' '+q+' '))rank=4+gap+r*.19

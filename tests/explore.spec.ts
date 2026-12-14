@@ -88,3 +88,32 @@ test('medial pallidum, accumbens and sensory relays open with visible landmarks 
   await expect(page.locator('.markers path:not([stroke-dasharray])')).toHaveCount(count)
  }
 })
+
+test('grouped nuclei and direct, indirect and hyperdirect motor loops',async({page})=>{
+ await page.setViewportSize({width:360,height:780})
+ const errors:string[]=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.goto('/?id=cbnuclei')
+ const search=async(term:string)=>{
+  await page.locator('.listMobile').click()
+  await page.locator('.index input').fill(term)
+  await page.locator('.index input').press('Enter')
+ }
+ await expect(page.locator('.mapKey button')).toHaveCount(2)
+ await expect(page.locator('.tag').filter({hasText:'Dentate nucleus'})).toBeVisible()
+ await search('pons nuclei')
+ await expect(page.locator('.mapKey button')).toHaveCount(4)
+ await expect(page.locator('.tag').filter({hasText:'Facial motor nucleus'})).toBeVisible()
+ for(const path of ['direct','indirect','hyperdirect']){
+  await search(path+' pathway')
+  await expect(page.locator('.walkingBar')).toContainText(path[0].toUpperCase()+path.slice(1)+' basal ganglia pathway')
+  await page.locator('.walkingBar button').nth(2).click()
+  await expect(page.locator('h1')).toHaveText(path==='hyperdirect'?'Subthalamic nucleus':'Putamen')
+  await expect(page.locator('.tag.active')).toHaveCount(1)
+ }
+ await search('CNS')
+ await expect(page.locator('.walkingBar')).toContainText('Central nervous system')
+ await page.locator('.walkingBar button').nth(2).click()
+ await expect(page.locator('h1')).toHaveText('Diencephalon')
+ expect(errors).toEqual([])
+})

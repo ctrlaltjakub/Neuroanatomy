@@ -57,7 +57,7 @@ for(const entry of entries){
 console.log(pairs.length,'relationships verified in both directions and all three languages')
 for(const row of pathways){
  assert(plates[row[4]])
- for(const key of row[3].split(' '))assert(entries.some(e=>e.id===key))
+ for(const key of row[3].split(' '))assert(byId[key],key+' missing pathway step')
 }
 console.log('All languages and pathways are complete.')
 
@@ -106,6 +106,10 @@ for(const [part,map] of Object.entries(landmarkMaps))assert(byPart.has(part)&&by
 for(const [part,id] of upgraded)assert(!byPart.has(part)&&byId[id],id)
 for(const id of Object.keys(synonyms))assert(byId[id]||id.startsWith('part-')&&byPart.has(id.slice(5))||id.startsWith('path-')&&pathways[+id.slice(5)],id)
 const queries:Record<string,string>={
+ 'direct pathway':'path-8','indirect pathway':'path-6','hyperdirect pathway':'path-9','CNS':'path-10',
+ 'motorcortex whole':'motor','primary and secondary motor cortex':'motor','brain areas':'group-gyri',
+ 'sleep wake cycle':'hypothalamus','baroreflex':'solitary','deep cerebellar nuclei':'cbnuclei',
+ 'association areas':'associationcortex','facial nerve nuclei':'facn','reticular formation':'reticular','pons nuclei':'pontinefields',
  motorcortex:'motor',Motorkortex:'motor','motro cortex':'motor','kora ruchowa':'motor',
  'primary motor cortex':'primarymotor','secondary motor cortex':'secondarymotor','right dorsal premotor cortex':'pmd',SMA:'smaproper',
  M1:'primarymotor','MCA M1':'m1',S1:'s1c',A1:'a1c',V1:'jv1',VPL:'vpl','CN VII':'facial','cranial nerve 10':'vagus',

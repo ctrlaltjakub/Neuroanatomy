@@ -14,7 +14,7 @@ export const regionRows:Record<string,string>={
  ipl:'smg angular',
  thalamus:'va vl vpl vpm lgn mgn anterior md cm ld lp pulvinar lamina',
  hypothalamus:'hyanterior hychiasm hysuperior hyinferior hyposterior mammillary',
- pituitary:'anteriorpit posteriorpit',cochlearnuc:'vcoch dcoch',
+ stem:'midbrain pons medulla',pituitary:'anteriorpit posteriorpit',cochlearnuc:'vcoch dcoch',
  cerebellum:'cbant cbpost nodulus cbx dentate deepcb cbwhite',
  cbant:'cbi cbiii cbiv cbv',cbpost:'cbvi crus1 crus2 cbviib cbviiia cbviiib cbix',
  mca:'m1 lenticulo m2 m3 m4',
