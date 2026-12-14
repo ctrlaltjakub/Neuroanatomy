@@ -1,0 +1,8 @@
+systems.gz is a modified, simplified selection of the nervous and cardiovascular models of Z-Anatomy,
+from the Unity project by Lluís Vinent Juanico and the Z-Anatomy contributors.
+https://github.com/LluisV/Z-Anatomy/tree/6c7f9016bd5899ac8edafd31b9900c151df42ed6/Resources/Models/FBX
+The models and this adaptation are licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+BodyParts3D, © The Database Center for Life Science. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+Derived geometry has been extracted, reoriented, simplified, quantized, regrouped, and compressed.
+The different models have separate coordinate systems. They are illustrative and may omit branches.
