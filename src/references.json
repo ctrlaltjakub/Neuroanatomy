@@ -298,5 +298,275 @@
     "title": "13.2 The Central Nervous System",
     "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system",
     "author": "OpenStax"
+  },
+  "bg": {
+    "title": "Basal ganglia: Gross anatomy and function",
+    "url": "https://www.kenhub.com/en/library/anatomy/basal-ganglia",
+    "author": "Kenhub"
+  },
+  "clau": {
+    "title": "Claustrum: Anatomical structure and function",
+    "url": "https://www.kenhub.com/en/library/anatomy/claustrum",
+    "author": "Kenhub"
+  },
+  "tha": {
+    "title": "Thalamus: Anatomy, nuclei, function",
+    "url": "https://www.kenhub.com/en/library/anatomy/thalamus",
+    "author": "Kenhub"
+  },
+  "wm": {
+    "title": "White matter: Anatomy and function",
+    "url": "https://www.kenhub.com/en/library/anatomy/white-matter",
+    "author": "Kenhub"
+  },
+  "r-olfactory-cni": {
+    "title": "The Olfactory Nerve (CN I)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/olfactory-cni/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-optic-cnii": {
+    "title": "The Optic Nerve",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/optic-cnii/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-oculomotor": {
+    "title": "The Oculomotor Nerve (CN III)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/oculomotor/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-trochlear-nerve": {
+    "title": "The Trochlear Nerve (CN IV)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/trochlear-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-trigeminal-nerve": {
+    "title": "The Trigeminal Nerve (CN V)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/trigeminal-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-ophthalmic-nerve": {
+    "title": "The Ophthalmic Division of the Trigeminal Nerve (CNV1)",
+    "url": "https://teachmeanatomy.info/head/nerves/ophthalmic-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-maxillary-nerve": {
+    "title": "The Maxillary Division of the Trigeminal Nerve (CNV2)",
+    "url": "https://teachmeanatomy.info/head/nerves/maxillary-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-mandibular-nerve": {
+    "title": "The Mandibular Division of the Trigeminal Nerve (CNV3)",
+    "url": "https://teachmeanatomy.info/head/nerves/mandibular-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-abducens-nerve": {
+    "title": "The Abducens Nerve (CN VI)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/abducens-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-facial-nerve": {
+    "title": "Facial Nerve Anatomy (CN VII)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/facial-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-vestibulocochlear": {
+    "title": "The Vestibulocochlear Nerve (CN VIII)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/vestibulocochlear/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-glossopharyngeal-nerve": {
+    "title": "The Glossopharyngeal Nerve (CN IX)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/glossopharyngeal-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-vagus-nerve-cn-x": {
+    "title": "The Vagus Nerve (CN X)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/vagus-nerve-cn-x/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-accessory": {
+    "title": "The Accessory Nerve (CN XI)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/accessory/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-hypoglossal": {
+    "title": "The Hypoglossal Nerve (CN XII)",
+    "url": "https://teachmeanatomy.info/head/cranial-nerves/hypoglossal/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-spinal-cord": {
+    "title": "The Spinal Cord",
+    "url": "https://teachmeanatomy.info/back/nerves/spinal-cord/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-brachial-plexus": {
+    "title": "Brachial Plexus Anatomy",
+    "url": "https://teachmeanatomy.info/upper-limb/nerves/brachial-plexus/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-axillary-nerve": {
+    "title": "The Axillary Nerve",
+    "url": "https://teachmeanatomy.info/upper-limb/nerves/axillary-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-musculocutaneous-nerve": {
+    "title": "The Musculocutaneous Nerve",
+    "url": "https://teachmeanatomy.info/upper-limb/nerves/musculocutaneous-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-radial-nerve": {
+    "title": "The Radial Nerve",
+    "url": "https://teachmeanatomy.info/upper-limb/nerves/radial-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-median-nerve": {
+    "title": "The Median Nerve",
+    "url": "https://teachmeanatomy.info/upper-limb/nerves/median-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-ulnar-nerve": {
+    "title": "The Ulnar Nerve",
+    "url": "https://teachmeanatomy.info/upper-limb/nerves/ulnar-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-femoral-nerve": {
+    "title": "The Femoral Nerve",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/femoral-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-obturator-nerve": {
+    "title": "The Obturator Nerve",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/obturator-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-sciatic-nerve": {
+    "title": "The Sciatic Nerve",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/sciatic-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-tibial-nerve": {
+    "title": "The Tibial Nerve",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/tibial-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-common-fibular-nerve": {
+    "title": "The Common Fibular Nerve",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/common-fibular-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-sacral-plexus": {
+    "title": "The Sacral Plexus",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/sacral-plexus/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-sympathetic": {
+    "title": "Sympathetic Innervation to the Head and Neck",
+    "url": "https://teachmeanatomy.info/head/nerves/sympathetic/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-deep-fibular": {
+    "title": "The Deep Fibular Nerve",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/deep-fibular/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-lumbar-plexus": {
+    "title": "The Lumbar Plexus",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/lumbar-plexus/",
+    "author": "TeachMeAnatomy"
+  },
+  "r-superficial-fibular-nerve": {
+    "title": "The Superficial Fibular Nerve",
+    "url": "https://teachmeanatomy.info/lower-limb/nerves/superficial-fibular-nerve/",
+    "author": "TeachMeAnatomy"
+  },
+  "brodmann-areas": {
+    "title": "Brodmann areas · Anatomy and functions",
+    "url": "https://www.kenhub.com/en/library/anatomy/brodmann-areas",
+    "author": "Kenhub"
+  },
+  "insula": {
+    "title": "Insula (Insellappen) · Anatomie, Lage und Funktion",
+    "url": "https://www.kenhub.com/de/library/anatomie/insula",
+    "author": "Kenhub"
+  },
+  "angular-gyrus": {
+    "title": "Angular gyrus · Anatomy, location and clinical points",
+    "url": "https://www.kenhub.com/en/library/anatomy/angular-gyrus",
+    "author": "Kenhub"
+  },
+  "cingulate-gyrus": {
+    "title": "Cingulate gyrus · Anatomy and function",
+    "url": "https://www.kenhub.com/en/library/anatomy/cingulate-gyrus",
+    "author": "Kenhub"
+  },
+  "middle-cerebral-artery": {
+    "title": "Middle cerebral artery · Anatomy, branches, supply",
+    "url": "https://www.kenhub.com/en/library/anatomy/middle-cerebral-artery",
+    "author": "Kenhub"
+  },
+  "cit": {
+    "title": "A high-resolution probabilistic in vivo atlas of human subcortical brain nuclei",
+    "author": "Pauli, Nili & Tyszka · Scientific Data (2018)",
+    "url": "https://doi.org/10.1038/sdata.2018.63"
+  },
+  "epithalamus": {
+    "title": "Epithalamus · Anatomie, Anteile, Funktion",
+    "url": "https://www.kenhub.com/de/library/anatomie/epithalamus",
+    "author": "Kenhub"
+  },
+  "thalamus": {
+    "title": "Thalamus · Anatomy, nuclei, function",
+    "url": "https://www.kenhub.com/en/library/anatomy/thalamus",
+    "author": "Kenhub"
+  },
+  "hypothalamus": {
+    "title": "Hypothalamus · Structure and functions",
+    "url": "https://www.kenhub.com/en/library/anatomy/hypothalamus",
+    "author": "Kenhub"
+  },
+  "anterior-cerebral-artery": {
+    "title": "Anterior cerebral artery · Anatomy, branches, supply",
+    "url": "https://www.kenhub.com/en/library/anatomy/anterior-cerebral-artery",
+    "author": "Kenhub"
+  },
+  "posterior-cerebral-artery": {
+    "title": "Posterior cerebral artery · Anatomy, branches, supply",
+    "url": "https://www.kenhub.com/en/library/anatomy/posterior-cerebral-artery",
+    "author": "Kenhub"
+  },
+  "circle-of-willis": {
+    "title": "Circle of Willis · Anatomy and function",
+    "url": "https://www.kenhub.com/en/library/anatomy/circle-of-willis",
+    "author": "Kenhub"
+  },
+  "middle-meningeal-artery": {
+    "title": "Middle meningeal artery · Anatomy, branches, supply",
+    "url": "https://www.kenhub.com/en/library/anatomy/middle-meningeal-artery",
+    "author": "Kenhub"
+  },
+  "central-retinal-artery": {
+    "title": "Central retinal artery · Anatomy and function",
+    "url": "https://www.kenhub.com/en/library/anatomy/central-retinal-artery",
+    "author": "Kenhub"
+  },
+  "internal-jugular-vein": {
+    "title": "Internal jugular vein · Origin, course, drainage, JVP",
+    "url": "https://www.kenhub.com/en/library/anatomy/internal-jugular-vein",
+    "author": "Kenhub"
+  },
+  "subunits": {
+    "title": "Hypothalamic subunits and associated nuclei",
+    "url": "https://surfer.nmr.mgh.harvard.edu/fswiki/HypothalamicSubunits",
+    "author": "FreeSurfer · MGH"
+  },
+  "lateral-sulcus": {
+    "title": "Lateral sulcus · Anatomy and structure",
+    "url": "https://www.kenhub.com/en/library/anatomy/lateral-sulcus",
+    "author": "Kenhub"
+  },
+  "cbmap": {
+    "title": "Anatomical and functional atlases of the cerebellum",
+    "url": "https://www.diedrichsenlab.org/imaging/atlasPackage.htm",
+    "author": "Diedrichsen Lab · Western University"
   }
 }

@@ -1,0 +1,14 @@
+Subcortex.gz contains a derived visualization of the 16 bilateral MNI152 volumes
+in NeuroVault collection 3145. https://identifiers.org/neurovault.collection:3145
+Images deposited in the public collection are distributed under CC0.
+https://neurovault.org/collections/3145/  https://creativecommons.org/publicdomain/zero/1.0/
+
+Pauli, W. M., Nili, A. N. & Tyszka, J. M. (2018).
+A high-resolution probabilistic in vivo atlas of human subcortical brain nuclei.
+Scientific Data 5, 180063. https://doi.org/10.1038/sdata.2018.63
+Article licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+Surfaces extracted at probability 0.5 from the 1 mm maps, split at the midline,
+reoriented and quantized for the viewer. Very small outlines are sensitive to the
+voxel grid and threshold. These population-based estimates have their own
+coordinate space. They are never superimposed on the SPL MRI or Z-Anatomy.

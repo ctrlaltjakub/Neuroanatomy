@@ -4,7 +4,8 @@ import sources from './references.json' with {type:'json'}
 export const plates:Record<string,{title:string,author:string,license:string,url:string,file:string}>=figures
 export const references:Record<string,{title:string,author:string,url:string}>=sources
 export interface Entry {
- id:string; name:string; alt:string; group:string; ids:number[]; text:string; tasks:string[]; links:{id:string,detail:string}[]; damage:string; figs:string[]; refs:string[]; color:string
+ members?:string[];overview?:string[];pins?:string[];extra?:number[]
+ id:string; name:string; alt:string; group:string; ids:number[]; text:string; tasks:string[]; links:{id:string,detail:string,source?:string}[]; damage:string; figs:string[]; refs:string[]; color:string
 }
 export interface Group { id:string;name:string;color:string;items:Entry[]; refs:string[] }
 export const groups:Group[]=[], byId:Record<string,Entry>={}, byGroup:Record<string,Group>={}
@@ -57,9 +58,75 @@ export const findEntries=(term:string)=>{
  return entries.filter(e=>score(e)<5).sort((a,b)=>score(a)-score(b))
 }
 export async function binary(file:string){
- const response=await fetch('/models/'+file+'.gz')
+ const response=await fetch('/models/'+file+'.gz'+(file==='systems'?'?v=2':''))
  if(!response.ok||!response.body)throw Error('Could not load '+file)
  const bytes=await response.arrayBuffer()
  if(new Uint8Array(bytes)[0]!==31)return bytes
  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+
+import {groupNotes} from './groups.ts'
+export const collections:Entry[]=[]
+export const groupColors=['#ed8278','#e7b052','#599fd8','#42b9a2','#ac8cda','#cf7ba8','#65b8d5','#b8ba67','#d18951','#8b8cdc','#65946a','#bb7771','#aa9976']
+export const collectionId=(g:string)=>'group-'+g
+export const collectionOf=(e:Entry)=>byId[collectionId(e.group)]
+export const isCollection=(e:Entry)=>Boolean(e.members)
+export const memberColor=(item:Entry,id:string)=>{
+ if(item.id==='group-thal'){
+  const colors:Record<string,string>={thalamus:'#ed8278',hypothalamus:'#a889d7',pituitary:'#58bcd7',stn:'#389d8c',mammillary:'#dca746',pineal:'#cf6e9d',stalk:'#778cd0'}
+  return colors[id]??colors[parents[id]?.[0]]??'#9a9bb7'
+ }
+ return palette[id]??groupColors[Math.max(0,item.members?.indexOf(id)??0)%groupColors.length]
+}
+export const citKeys='putamen caudate accumbens exa gpe gpi snc red snr pbp vta vpall habenula hypothalamus mammillary stn'.split(' ')
+export const citIds=(id:string)=>{const index=citKeys.indexOf(id);return index<0?[]:[30002+2*index,30003+2*index]}
+export function membersByMesh(item:Entry) {
+ const result=new Map<number,Entry>()
+ if(item.group==='subcortex'){
+  for(const id of citKeys)for(const k of citIds(id))result.set(k,byId[id])
+  return result
+ }
+ for(const m of (item.members??[]).map(id=>byId[id]).sort((a,b)=>b.ids.length-a.ids.length)){
+   for(const k of m.ids)result.set(k,m)
+ }
+ if(item.group==='arteries'){
+  for(const id of ['ica','aca','mca','pcom','acom','pca','basilar','ophthalmic'])
+   for(const k of byId[id].ids)result.set(k,byId[id])
+ }
+ if(item.group==='cerebellar'){
+  for(const id of ['cbant','cbpost','vermis','nodulus'])for(const k of byId[id].ids)result.set(k,byId[id])
+ }
+ if(item.group==='cn'){result.delete(77);result.delete(215);result.set(10389,byId.optic);result.set(10415,byId.optic)}
+ if(item.group==='thal'){
+  // Keep the thalamus and hypothalamus recognizable as units in the overview.
+  for(const id of ['thalamus','hypothalamus','mammillary'])for(const key of byId[id].ids)result.set(key,byId[id])
+  for(const key of byId.pituitary.ids)result.set(key,byId.pituitary)
+ }
+ if(item.id==='group-lobes')for(const [k,e] of surface)if(e.group==='lobes')result.set(k,e)
+ return result
+}
+for(const row of groupNotes.trim().split('\n')){
+ const [g,alt,pins,plates,en,pl,de]=row.split('|')
+ const grp=byGroup[g]
+ const members=g==='subcortex'?citKeys:grp.items.map(e=>e.id)
+ if(g==='thal')members.push('stn','mammillary')
+ const links=members.flatMap(id=>byId[id].links.filter(l=>!members.includes(l.id)).map(l=>({...l,source:id})))
+ const entry:Entry={id:collectionId(g),name:grp.name,group:g,color:grp.color,alt,overview:[en,pl,de],text:en,tasks:[],links,damage:'',figs:plates.split(' '),refs:[...grp.refs,...(g==='thal'?['tha','s401']:[])],members,pins:pins.split(' '),ids:[]}
+ const keys=[...membersByMesh(entry).keys()]
+ const primary=keys.filter(k=>k<10000)
+ entry.ids=primary.length?primary:keys
+ if(primary.length&&keys.length!==primary.length)entry.extra=keys.filter(k=>k>=10000)
+ collections.push(entry)
+ byId[entry.id]=entry
+}
+
+import {regionRows,regionPins,areas} from './regions.ts'
+export const regionViews:Record<string,Entry>={}
+export const parents:Record<string,string[]>={}
+for(const [id,row] of Object.entries(regionRows)){
+ const base=byId[id]
+ const members=row.split(' ')
+ regionViews[id]={...base,id:'regions-'+id,group:'regions',members,pins:(regionPins[id]??row).split(' ')}
+ for(const key of members)(parents[key]??=[]).push(id)
+ if(members.some(key=>areas[key]))base.refs=[...new Set([...base.refs,'brodmann-areas'])]
 }

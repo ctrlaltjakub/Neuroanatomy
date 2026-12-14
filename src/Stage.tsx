@@ -1,6 +1,6 @@
 import {useState,useRef,useEffect} from 'react'
 import {Box,ChevronDown,Check,Maximize2,Minimize2,RotateCcw,Plus,Minus,Layers,Tags,Focus,Mouse,Move3d,ScanLine,Hand,PanelLeftOpen,Eye} from 'lucide-react'
-import {byId, type Entry} from './atlas'
+import {byId,memberColor, type Entry} from './atlas'
 import {Viewer,views,type Frame} from './renderer'
 import {useLang} from './lang'
 type Props={item:Entry;pick:(key:string)=>void;dark:boolean;full:boolean;setFull:()=>void;openMenu:()=>void;side:boolean;toMRI:()=>void}
@@ -9,6 +9,8 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
  const canvas=useRef<HTMLCanvasElement>(null),viewer=useRef<Viewer|null>(null)
  const [frame,setFrame]=useState<Frame>({points:[],axes:[],view:'Left lateral',zoom:1})
  const [state,setState]=useState('loading')
+ const [opacity,setOpacity]=useState(1),[nuclei,setNuclei]=useState(true)
+ const [detail,details]=useState(false)
  const [labels,setLabels]=useState(true),[isolate,setIsolate]=useState(false)
  const [half,setHalf]=useState('Both'),[layer,setLayer]=useState('auto')
  const [menu,setMenu]=useState(''),[retry,setRetry]=useState(0)
@@ -18,8 +20,8 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
   catch{setState('error')}
   return ()=>viewer.current?.dispose()
  },[retry])
- useEffect(()=>{setIsolate(false);setLayer('auto');setMenu('');setHalf('Both')},[item])
- useEffect(()=>{viewer.current?.set({item,isolate,labels,half,layer,dark})},[item,isolate,labels,half,layer,dark,retry])
+ useEffect(()=>{details(false);setNuclei(true);setIsolate(false);setLayer('auto');setMenu('');setHalf('Both')},[item])
+ useEffect(()=>{viewer.current?.set({item,isolate,labels,half,layer,dark,detail,opacity,nuclei})},[item,isolate,labels,half,layer,dark,retry,detail,opacity,nuclei])
  useEffect(()=>{
   const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setMenu('')}
   window.addEventListener('keydown',escape);return ()=>window.removeEventListener('keydown',escape)
@@ -38,16 +40,18 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
   }}/>
   {state==='ready'&&labels&&<div className="markers">
    <svg width="100%" height="100%">{frame.points.map(p=><g key={p.id} strokeWidth={1.2}>
-    <path d={`M${p.x},${p.y} L${p.endX},${p.endY}`} stroke="var(--guide)"/>
-    <circle cx={p.x} cy={p.y} r={4.2} stroke="white" fill={p.id===item.id?'var(--accent)':'#47545c'} strokeWidth={1.8}/>
+    <path d={`M${p.x},${p.y} L${p.endX},${p.endY}`} stroke="var(--guide)" strokeDasharray={p.hidden?"4 3":undefined}/>
+    <circle cx={p.x} cy={p.y} r={4.2} stroke="white" fill={p.hidden?'var(--surface)':p.id===item.id?'var(--accent)':'#47545c'} style={p.hidden?{stroke:'var(--guide)'}:undefined} strokeWidth={1.8}/>
    </g>)}</svg>
-   {frame.points.map(p=><button key={p.id} style={{left:p.endX,top:p.endY}} className={'tag '+(item.id===p.id?'active':'')} onClick={()=>pick(p.id)} onMouseEnter={()=>viewer.current?.highlight(p.id)} onMouseLeave={()=>viewer.current?.highlight('')}><i style={{background:byId[p.id].color}}/>{name(p.id)}</button>)}
+   {frame.points.map(p=><button key={p.id} style={{left:p.endX,top:p.endY}} className={'tag '+(item.id===p.id?'active':'')} onClick={()=>pick(p.id)} onMouseEnter={()=>viewer.current?.highlight(p.id)} onMouseLeave={()=>viewer.current?.highlight('')}><i style={{background:p.color??(item.members?memberColor(item,p.id):byId[p.id].color)}}/>{name(p.id)}</button>)}
   </div>}
   {state!=='ready'&&<div className="loading">{state==='error'?<><p>{t('The 3D model needs WebGL 2 and a working connection.','Model 3D wymaga WebGL 2 i połączenia z siecią.','Das 3D-Modell benötigt WebGL 2 und eine Verbindung.')}</p><button onClick={()=>setRetry(retry+1)}>{t('Retry','Ponów','Erneut versuchen')}</button><button onClick={toMRI}><ScanLine/> MRI</button></>:<><div className="loader"/>{t('Preparing 3D anatomy…','Wczytywanie anatomii 3D…','3D-Anatomie wird geladen…')}</>}</div>}
   {menu&&<div className="dismiss" onClick={()=>setMenu('')}/>}
   <div className="upper">
    {(!side||full)&&<button className="float desk" title={t('Structures','Struktury','Strukturen')} onClick={openMenu}><PanelLeftOpen/></button>}
    <button className="float viewSelect" onClick={()=>toggle('view')} aria-expanded={menu==='view'}><Box/>{group(frame.view)}<ChevronDown size={15}/></button>
+   {item.id==='thalamus'&&layer==='auto'&&<button className="float viewSelect nucleusSwitch" aria-pressed={nuclei} onClick={()=>setNuclei(!nuclei)}><Eye/>{t('Nuclei','Jądra','Kerne')}</button>}
+   {item.extra&&<button className="float viewSelect" onClick={()=>{details(!detail);setLayer('auto')}}>{detail?t('Main model','Model główny','Hauptmodell'):t('Detail model','Detale','Detailmodell')}</button>}
    {menu==='view'&&<div className="popup viewMenu">{Object.keys(views).map(key=><button key={key} onClick={()=>{viewer.current?.setView(key);setMenu('')}}>{group(key)}{key===frame.view&&<Check/>}</button>)}</div>}
    <button className="float" style={{marginLeft:'auto'}} title={expand} aria-label={expand} onClick={setFull}>{full?<Minimize2/>:<Maximize2/>}</button>
   </div>
@@ -59,11 +63,12 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
    <button aria-pressed={labels} onClick={()=>setLabels(!labels)} title={tag}><Tags/>{tag}</button>
    <button aria-pressed={isolate} onClick={()=>{setLayer('auto');setIsolate(!isolate)}} title={alone}><Focus/>{alone}</button>
    <button aria-expanded={menu==='layers'} aria-pressed={layer!=='auto'||half!=='Both'} onClick={()=>toggle('layers')} title={layers}><Layers/>{layers}</button>
-   <span/><button title={reset} aria-label={reset} onClick={()=>{setIsolate(false);setLayer('auto');setHalf('Both');setLabels(true);viewer.current?.reset()}}><RotateCcw/></button>
+   <span/><button title={reset} aria-label={reset} onClick={()=>{setIsolate(false);setLayer('auto');setHalf('Both');setLabels(true);setOpacity(1);setNuclei(true);viewer.current?.reset()}}><RotateCcw/></button>
    {menu==='layers'&&<div className="popup layerMenu">
     <strong><Eye/>{layers}</strong>
     {levels.map(([k,text])=><button key={k} onClick={()=>{setIsolate(false);setLayer(k);setMenu('')}}>{text}{layer===k&&<Check/>}</button>)}
     <div className="segment">{['Left','Both','Right'].map((k,i)=><button key={k} className={half===k?'on':''} onClick={()=>{setHalf(k);if(k!=='Both')viewer.current?.setView(k+' lateral')}}>{[t('Left','Lewa','Links'),t('Both','Obie','Beide'),t('Right','Prawa','Rechts')][i]}</button>)}</div>
+    <label className="contextRange">{t('Context opacity','Widoczność otoczenia','Deckkraft der Umgebung')}<input type="range" min="0.05" max="1.6" step=".05" value={opacity} onChange={e=>{setIsolate(false);setOpacity(+e.target.value)}} /></label>
     <button onClick={toMRI}><ScanLine/>{t('MRI sections','Przekroje MR','MRT-Schnitte')}</button>
    </div>}
   </div>

@@ -7,6 +7,7 @@ const groupText=`lobes|Kresomózgowie|Großhirn
 gyri|Obszary kory|Kortexareale
 limbic|Układ limbiczny|Limbisches System
 basal|Jądra podstawne|Basalganglien
+subcortex|Jądra podkorowe|Subkortikale Kerne
 thal|Międzymózgowie|Zwischenhirn
 stem|Pień mózgu|Hirnstamm
 cerebellar|Móżdżek|Kleinhirn
@@ -20,6 +21,7 @@ tracts|Drogi rdzeniowe|Rückenmarksbahnen
 pns|Nerwy obwodowe|Periphere Nerven
 arteries|Tętnice mózgowia|Hirnarterien
 veins|Zatoki żylne|Venöse Sinus
+meninges|Opony mózgowo-rdzeniowe|Hirnhäute
 sulci|Bruzdy mózgu|Hirnfurchen
 Left lateral|Od lewej|Von links
 Right lateral|Od prawej|Von rechts
@@ -39,7 +41,7 @@ export const useLang=()=>{
  const lang=useContext(LangContext)
  const index=lang==='pl'?0:lang==='de'?1:-1
  const t=(en:string,pl:string,de:string)=>[en,pl,de][index+1]
- const name=(key:string)=>noteMap[key]?.[index]??byId[key]?.name??key
+ const name=(key:string):string=>byId[key]?.members?group(byId[key].group):noteMap[key]?.[index]??byId[key]?.name??key
  const group=(key:string)=>groupMap[key]?.[index]??byGroup[key]?.name??key
  const fig=(key:string)=>figureMap[key]?.[index]??plates[key]?.title
  return {lang,index,t,name,group,fig}

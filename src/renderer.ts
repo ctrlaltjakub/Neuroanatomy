@@ -1,18 +1,22 @@
 import * as T from 'three'
 import {acceleratedRaycast,computeBoundsTree} from 'three-mesh-bvh'
-import {binary,byId,meshEntry,surface,type Entry} from './atlas'
+import {contextFor,contextTint,localIds,focusColor,siblings} from './context'
+import {citKeys,regionViews,binary,byId,meshEntry,surface,membersByMesh,memberColor,type Entry} from './atlas'
 import {unpack} from './geometry'
 
 export const views:Record<string,[number,number]>={
  'Left lateral':[0,.095],'Right lateral':[Math.PI,.095],'Anterior':[-Math.PI/2,0],'Posterior':[Math.PI/2,0],
  'Superior':[0,Math.PI/2],'Inferior':[0,-Math.PI/2]
 }
-export type Options={item:Entry;isolate:boolean;layer:string;half:string;labels:boolean;dark:boolean}
-export type Point={id:string;x:number;y:number;endX:number;endY:number}
+export type Options={opacity?:number;nuclei?:boolean;detail?:boolean;item:Entry;isolate:boolean;layer:string;half:string;labels:boolean;dark:boolean}
+export type Point={color?:string;hidden?:boolean;id:string;x:number;y:number;endX:number;endY:number}
 export type Frame={points:Point[];axes:{x:number;y:number;z:number;label:string}[];view:string;zoom:number}
 const v=(...args:number[])=>new T.Vector3(...args)
 const landmarkChange=(e:Entry)=>e.group==='sulci'||e.group==='gyri'||e.group==='cerebellar'||e.group==='stem'
 const layerOf=(e:Entry)=>{
+ if(e.group==='cerebellar'&&e.id!=='cerebellum'&&e.ids[0]<10000)return 'deep'
+ if(['cuneus','v1','precuneus','paracentral','lingual','heschl','insular','limen','red','dentate','deepcb','cbwhite'].includes(e.id))return 'deep'
+ if(e.ids[0]>=30000)return 'subcortex'
  if(e.ids[0]>=20000)return e.group==='veins'?'veins':'arterial'
  if(e.ids[0]>=10000)return e.group
  if(e.group==='lobes' && !['insula','limbic'].includes(e.id)|| ['gyri','sulci','stem','cerebellar'].includes(e.group))return 'surface'
@@ -91,6 +95,11 @@ export class Viewer{
  camera=new T.OrthographicCamera(-1,1,1,-1,.1,2200)
  meshes=new Map<number,Mesh>()
  pickable:Mesh[]=[]
+ partners:Mesh[]=[]
+ partnerIds:string[]=[]
+ secondary:Mesh[]=[]
+ focusCenter=v()
+ focusRadius=0
  ray=new T.Raycaster()
  options=defaultOpt
  az=0
@@ -115,7 +124,7 @@ export class Viewer{
  onState:(state:string)=>void
  constructor(canvas:HTMLCanvasElement,onPick:(key:string)=>void,onFrame:(frame:Frame)=>void,onState:(state:string)=>void){
   this.ray.firstHitOnly=true;this.canvas=canvas;this.onPick=onPick;this.onFrame=onFrame;this.onState=onState
-  this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})
+  this.renderer=new T.WebGLRenderer({canvas,alpha:true,stencil:true,antialias:true,powerPreference:'low-power'})
   this.observer=new ResizeObserver(()=>this.resize())
   this.observer.observe(canvas)
   canvas.addEventListener('pointerdown',this.down)
@@ -151,32 +160,49 @@ export class Viewer{
  async set(options:Options){
   const token=++this.token
   const {item,isolate,half,layer,dark}=options
-  const next=layer==='auto'?layerOf(item):layer
-  const bank=item.ids[0]>=10000&&layer==='auto'?'systems':'brain'
+  const group=!!item.members&&layer==='auto'
+  const memberMap=group?membersByMesh(item):null
+  const activeIds=options.detail&&item.extra?item.extra:item.ids
+  const next=group?'group':layer==='auto'?layerOf(item):layer
+  const bank=layer!=='auto'?'brain':activeIds[0]>=30000?'subcortex':activeIds[0]>=10000?'systems':'brain'
   const prev=this.options
-  const refit=isolate!==prev.isolate||prev.layer!==layer||this.layer!==next||prev.item!==item&& (isolate||next!=='surface'||landmarkChange(item))
+  const refit=prev.half!==half||prev.detail!==options.detail||isolate!==prev.isolate||prev.layer!==layer||this.layer!==next||prev.item!==item&& (isolate||next!=='surface'||landmarkChange(item))
   this.options=options
   this.layer=next
   try{
-   if(!this.meshes.has(item.ids[0])&&layer==='auto')this.onState('loading')
+   if(!this.meshes.has(activeIds[0])&&layer==='auto')this.onState('loading')
    const geos=await loadBank(bank)
    if(this.token!==token)return
-   this.pickable=[]
+   this.pickable=[];this.partners=[];this.secondary=[];this.hover=''
+   const context=layer==='auto'&&!isolate&&!group&&next!=='surface'&&((options.opacity??1)>0)
+   const internal=item.id==='thalamus'&&layer==='auto'&&options.nuclei!==false
+   const nuclei=internal?membersByMesh(regionViews.thalamus):null
+   const otherNuclei=siblings(item.id)&&context?membersByMesh(regionViews.thalamus):null
+   this.partnerIds=context?contextFor(item):[]
+   const related=new Map<number,Entry>()
+   for(const id of this.partnerIds.slice().reverse())for(const k of localIds(item,id))related.set(k,byId[id])
    const fit=new T.Box3()
    const selected=new T.Box3()
    const mainSurface=next==='surface'
    const landmark=item.group==='sulci'
    for(const m of this.meshes.values())m.visible=false
    for(const [key,g] of geos){
-    const sel=item.ids.includes(key),s=surface.get(key)
-    const region=meshEntry.get(key)
+    const sel=activeIds.includes(key),s=surface.get(key)
+    const region=bank==='subcortex'?byId[citKeys[Math.floor((key-30002)/2)]]:meshEntry.get(key)
     const outer=!!s
     const gray=outer&&s.id==='cwm'
     const lateral=side(key,g)
     if(half!=='Both'&&lateral!=='Both'&&lateral!==half)continue
     let visible=false,ghost=false
     const match=!!region&&layerOf(region)===next
-    if(isolate)visible=sel
+    if(group){
+     visible=sel
+     if(!sel&&!isolate){
+      if(bank==='brain'&&s&&s.id!=='cwm'&&!['lobes','gyri','sulci'].includes(item.group)){visible=true;ghost=true}
+      if(bank==='systems'&&[10264,10279,10288,10233,10295,10296].includes(key)&&!['pns','tracts','cord','meninges'].includes(item.group)){visible=true;ghost=true}
+     }
+    }
+    else if(isolate)visible=sel
     else if(bank==='brain'){
      if(mainSurface){
       visible=outer||sel||key===3004||key===96
@@ -209,6 +235,17 @@ export class Viewer{
      if(['cord','tracts'].includes(next)&&key===10321&&!sel)ghost=true
      if(next==='cord'&&!sel&&[10341,10346,10348].includes(key))ghost=true
     }
+    const nearby=!sel&&related.get(key)
+    if(context&&!sel){
+     const vessels=['arterial','veins'].includes(next)
+     const systemOutline=(vessels||['nuclei','cn','senses','meninges','sulci','white','limbic'].includes(next))&&
+      (key>=10233&&[10233,10264,10279,10288,10295,10296].includes(key)||(vessels||next==='sulci')&&key>=10024&&key<=10170)
+     const inBrain=s&&s.id!=='cwm'&&!gray||[35,40,61].includes(key)
+     const sameLayer=bank!=='brain'?bank==='subcortex'||match:next==='csf'&&match
+     visible=!!nearby||(bank==='brain'?!!inBrain||sameLayer:!!systemOutline||sameLayer)
+     if(['cord','tracts'].includes(next)&&key===10321)visible=true
+     ghost=true
+    }
     if(!visible)continue
     let mesh=this.meshes.get(key)
     if(!mesh){
@@ -217,52 +254,77 @@ export class Viewer{
     }
     mesh.visible=true
     let target=mainSurface?s??region:region??s
-    if(sel)target=item
+    if(sel)target=group?memberMap!.get(key):item
+    if(nuclei&&sel)target=nuclei.get(key)
+    const adjacent=!!otherNuclei&&nearby&&nearby.id==='thalamus'&&otherNuclei.get(key)
+    if(nearby)target=adjacent||nearby
     if(gray&&!sel&&mainSurface)target=byId.cwm
     const mat=mesh.material,u=mat.uniforms
     const isDetail=mainSurface&&(item.group==='gyri'||landmark||item.group==='stem'&&item.id!=='stem'||item.group==='cerebellar'&&item.id!=='cerebellum')
-    const color=sel&&isDetail||sel&&!mainSurface?'#f47761':mainSurface?target?.color??'#e2cec2':(match&&region?accents[region.name.length%accents.length]:'#ccd2cf')
+    const color=(adjacent||nuclei&&sel)&&target?memberColor(regionViews.thalamus,target.id):nearby?contextTint(nearby.id,this.partnerIds):group&&sel&&target?memberColor(item,target.id):sel&&isDetail||sel&&!mainSurface?'#f47761':mainSurface?target?.color??'#e2cec2':(match&&region?accents[region.name.length%accents.length]:'#ccd2cf')
     const tint=new T.Color(color).convertLinearToSRGB()
     if(isDetail&&!sel)tint.lerp(new T.Color(.89,.87,.82),.6)
-    if(!mainSurface&&next==='arterial'&&!sel)tint.setRGB(.86,.61,.59)
-    if(!mainSurface&&next==='veins'&&!sel)tint.setRGB(.48,.71,.88)
-    if(ghost)tint.setRGB(.56,.68,.73)
-    u.tint.value.copy(tint);u.alpha.value=ghost?(bank==='systems'&&match?.28:dark?.045:.036):1;u.highlight.value=0
+    if(!mainSurface&&next==='arterial'&&!sel&&!nearby&&match)tint.setRGB(.86,.61,.59)
+    if(!mainSurface&&next==='veins'&&!sel&&!nearby&&match)tint.setRGB(.48,.71,.88)
+    if(ghost&&!nearby&&!(context&&match&&['arterial','veins'].includes(next)))tint.setRGB(.53,.65,.71)
+    const internalAlpha=internal&&sel
+    const relative=!!nearby||ghost&&context&&match&&bank==='systems'&&['arterial','veins'].includes(next)
+    const backgroundAlpha=bank==='brain'?.009:match?.072:.022
+    u.tint.value.copy(tint);u.alpha.value=internalAlpha?.68:ghost?backgroundAlpha*(dark?1.38:1)*(options.opacity??1):1;u.highlight.value=0
     u.aoPower.value=ghost?.4:isolate?.56:1
     u.crease.value=key>=300&&key<369?1:0
-    mat.transparent=ghost;mat.depthWrite=!ghost;mat.side=ghost?T.FrontSide:T.DoubleSide
-    mat.depthTest=!(sel&&landmark)
-    mesh.renderOrder=sel&&landmark?10:ghost?2:0
-    mesh.userData={key,target:target?.id??'',sel,ghost}
-    if(ghost&&!outer&&region&&match)fit.union(g.boundingBox!)
+    // The stencil is cleared for each frame. Selected triangles mark exactly
+    // the pixels to protect, even if a related structure is closer to the eye.
+    mat.transparent=ghost||internalAlpha;mat.depthWrite=!mat.transparent
+    mat.side=mat.transparent?T.FrontSide:T.DoubleSide
+    mat.stencilWrite=true;mat.stencilRef=ghost?0:1
+    mat.stencilFunc=ghost?T.EqualStencilFunc:T.AlwaysStencilFunc
+    mat.stencilZPass=ghost?T.KeepStencilOp:T.ReplaceStencilOp
+    mat.depthTest=!(sel&&landmark&&!group)
+    mesh.renderOrder=ghost?relative?3:2:0
+    mesh.userData={key,target:target?.id??'',sel,ghost,adjacent:!!adjacent}
+    if(relative){
+     this.secondary.push(mesh)
+     if(nearby)this.partners.push(mesh)
+    }
+    if(!group&&!context&&ghost&&!outer&&region&&match)fit.union(g.boundingBox!)
     if(!ghost){
      fit.union(g.boundingBox!)
      if(target)this.pickable.push(mesh)
      if(sel)selected.union(g.boundingBox!)
     }
    }
+   selected.getCenter(this.focusCenter)
+   this.focusRadius=selected.getSize(v()).length()*.37
    if(refit){
-    const focus=!isolate&&!selected.isEmpty()&&(bank==='systems'&&next!=='arterial'&&next!=='veins'||next==='deep'||next==='csf')
+    const focus=!group&&!isolate&&!selected.isEmpty()&&(bank!=='brain'||next==='deep'||next==='csf')
     const box=focus?selected:fit
     if(!box.isEmpty()){
      box.getCenter(this.center)
      box.getSize(this.size)
-     this.span=Math.max(focus&&bank==='brain'?68:1,Math.max(this.size.x,this.size.z,this.size.y)*(focus?1.48:1.13))
-     if(focus&&bank==='brain')this.span=Math.min(175,this.span+22)
+     this.span=Math.max(focus&&bank==='brain'?(siblings(item.id)?40:54):1,Math.max(this.size.x,this.size.z,this.size.y)*(focus?1.52:1.13))
+     if(focus&&bank==='brain')this.span=Math.min(203,this.span+19)
+     if(context&&bank==='systems')this.span=Math.max(2.4,this.span)
+     if(context&&item.id==='willis')this.span*=.74
+     if(context&&bank==='subcortex')this.span=Math.max(32,this.span+12)
     }
     this.zoom=1;this.pan.set(0,0,0)
+    if(group)this.span*=1.22
     if(mainSurface&&!isolate){this.center.set(0,4,0);this.span=210}
-    if(prev.item!==item||prev.layer!==layer){
-     if(bank==='systems')this.setView(next==='arterial'?'Inferior':'Anterior')
+    if(prev.item!==item||prev.layer!==layer||prev.detail!==options.detail){
+     if(bank==='systems')this.setView(next==='arterial'||activeIds[0]>=20000&&activeIds[0]<20600&&item.group!=='veins'?'Inferior':item.group==='veins'||item.group==='meninges'?'Left lateral':'Anterior')
      else if(['fusiform','rectus','orbit','collateral','lingual','itg'].includes(item.id))this.setView('Inferior')
      else this.setView(half==='Right'?'Right lateral':'Left lateral')
     }
    }
+   if(refit||prev.item!==item||prev.nuclei!==options.nuclei||!this.pins.length)this.rebuildPins()
    this.draw()
    this.onState('ready')
   }catch(error){console.error(error);if(this.token===token)this.onState('error')}
  }
+ viewSide=1
  setView=(view:string)=>{
+  this.viewSide=view==='Right lateral'?-1:1
   ;[this.az,this.el]=views[view];this.pan.set(0,0,0);this.schedule()
  }
  reset=()=>{this.zoom=1;this.setView(this.options.half==='Right'?'Right lateral':'Left lateral')}
@@ -278,9 +340,20 @@ export class Viewer{
   cam.left=-w/(2*this.scale);cam.right=-cam.left;cam.top=h/(2*this.scale);cam.bottom=-cam.top
   const dir=v(Math.sin(this.az)*Math.cos(this.el),Math.sin(this.el),Math.cos(this.az)*Math.cos(this.el))
   const right=v(Math.cos(this.az),0,-Math.sin(this.az)),up=v().crossVectors(dir,right)
-  if(this.options.item.ids[0]<10000&&Math.abs(dir.z)>.1){const angle=-.164*dir.z;right.applyAxisAngle(dir,angle);up.applyAxisAngle(dir,angle)}
-  const center=this.center.clone().addScaledVector(right,this.pan.x).addScaledVector(up,this.pan.y+-lift/this.scale)
+  if(this.options.item.ids[0]<10000){const angle=-.164*dir.z;right.applyAxisAngle(dir,angle);up.applyAxisAngle(dir,angle)}
+  const center=this.center.clone().addScaledVector(right,this.pan.x).addScaledVector(up,this.pan.y-lift/this.scale)
   cam.up.copy(up);cam.position.copy(center).addScaledVector(dir,900);cam.lookAt(center);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  // Fade a related object progressively as its center passes in front
+  // of the focus. The per-fragment stencil handles fine edges and holes.
+  for(const m of this.secondary){
+   const delta=m.geometry.boundingBox!.getCenter(v()).sub(this.focusCenter)
+   const depth=delta.dot(dir)
+   const projected=delta.addScaledVector(dir,-depth).length()
+   const radius=Math.max(.01,this.focusRadius)
+   const overlap=(1-T.MathUtils.smoothstep(projected/radius,.22,1.48))*T.MathUtils.smoothstep(depth/radius,-.7,.45)
+   const a=m.userData.adjacent?.15:this.partners.includes(m)?(m.userData.key>=1000&&m.userData.key<=2035?.135:.33):.2
+   m.material.uniforms.alpha.value=(o.opacity??1)*a*(1-.76*overlap)
+  }
   this.renderer.render(this.scene,cam)
   const axes=[['P','A'],['S','I'],['L','R']].map(([a,b],i)=>{
     const d=dir.getComponent(i),sign=d<-.01?-1:1
@@ -288,91 +361,168 @@ export class Viewer{
   })
   let view='Free view'
   for(const [name,[a,e]] of Object.entries(views))if(Math.abs(Math.cos(a-this.az)-1)<.0001&&Math.abs(this.el-e)<.01)view=name
-  const points:Point[]=[]
-  if(o.labels&&this.pickable.length){
-   const keys=exterior?[...solids]:[o.item.id]
-   if(exterior&&!keys.includes(o.item.id))keys.unshift(o.item.id)
-   const byTarget=new Map<string,Mesh[]>()
-   for(const m of this.pickable){
-    const k=m.userData.target
-    if(!keys.includes(k))continue
-    if(!byTarget.has(k))byTarget.set(k,[])
-    byTarget.get(k)!.push(m)
-   }
-   const unit=180*this.scale
-   const ideal:Record<string,[number,number]>={frontal:[-.31,-.23],parietal:[.17,-.28],temporal:[-.123,.07],occipital:[.428,.045],stem:[.062,.295],cerebellum:[.29,.232]}
-   const profile=Math.abs(dir.z)>.84
-   const occupied:{x:number;y:number;length:number}[]=[]
-   const margin=tight?61:84
-   for(const id of keys){
-    const meshes=byTarget.get(id)
-    if(!meshes)continue
-    const dim=new T.Box3()
-    for(const m of meshes)dim.union(m.geometry.boundingBox!)
-    const goal=dim.getCenter(v()).project(cam)
-    let x=w*(goal.x+1)/2,y=h*(1-goal.y)/2
-    if(exterior&&ideal[id]&&profile&&this.zoom<1.6){
-     x=w/2+ideal[id][0]*unit*Math.sign(dir.z)
-     y=h/2-lift+ideal[id][1]*unit
-    }
-    let dest:undefined|{x:number;y:number}
-    const priority=!exterior||!solids.includes(id)
-    for(let trial=0;trial<20;trial++){
-     const angle=trial*2.4,r=Math.sqrt(trial)*unit*.034
-     const u=x+r*Math.cos(angle),b=y+r*Math.sin(angle)
-     if(u<6||b<8||u>w-6||b>h-8)continue
-     this.ray.setFromCamera({x:2*u/w-1,y:1-2*b/h} as T.Vector2,cam)
-     const hit=this.ray.intersectObjects(priority?meshes:this.pickable,false)[0]
-     if(hit?.object.userData.target===id){dest={x:u,y:b};break}
-    }
-    if(!dest&&priority){
-     let best=Infinity
-     const vertex=v()
-     for(const m of meshes){
-      const p=m.geometry.getAttribute('position')
-      for(let j=0;j<p.count;j+=Math.max(1,Math.floor(p.count/2000))){
-       vertex.fromBufferAttribute(p,j).project(cam)
-       const px=(vertex.x+1)*w/2,py=(1-vertex.y)*h/2
-       if(px<4||px>w-4||py<8||py>h-8)continue
-       const score=(px-x)**2+(py-y)**2
-       if(score<best){best=score;dest={x:px,y:py}}
-      }
+  const points=o.labels?this.projectPins(dir,exterior,lift):[]
+  this.onFrame({points,axes,view,zoom:this.zoom})
+ }
+ // A pin belongs to one fixed location in object space. Its text slot is
+ // chosen once per configuration, independent of drag, zoom and render timing.
+ pins:{id:string,anchor:T.Vector3,partner?:T.Vector3,slot:[number,number]}[]=[]
+ rebuildPins(){
+  this.pins=[]
+  const {item,half,isolate,layer,detail}=this.options
+  const group=item.members&&layer==='auto'
+  const outside=this.layer==='surface'&&!isolate&&!group
+  const byTarget=new Map<string,Mesh[]>()
+  for(const m of [...this.pickable,...this.partners]){
+   const key=m.userData.target
+   if(!byTarget.has(key))byTarget.set(key,[])
+   byTarget.get(key)!.push(m)
+  }
+  const nucleusView=item.id==='thalamus'&&layer==='auto'&&this.options.nuclei!==false
+  let keys=group?(detail?[...byTarget.keys()]:item.pins!):outside?solids.slice():[item.id]
+  if(!group&&layer==='auto'&&!outside){
+   const context=this.partnerIds.filter(id=>byTarget.has(id)&&!['thalamus','midbrain'].includes(id))
+   keys=nucleusView?['va','pulvinar','vpl',...context.slice(0,2)]:[item.id,...context.slice(0,3)]
+  }
+  if(layer!=='auto'&&layer!=='surface')keys=layer==='csf'?['lateral','third','fourth','aqueduct']:['callosum','thalamus','putamen','hippocampus']
+  if(outside&&!keys.includes(item.id)&&layer==='auto')keys=[item.id,...keys.filter(k=>k!==surface.get(item.ids[0])?.id)]
+  keys=keys.filter(k=>byTarget.has(k)).slice(0,6)
+  const exposed:Record<string,[number,number]>={
+    frontal:[-.31,-.23],parietal:[.17,-.28],temporal:[-.123,.07],
+    occipital:[.428,.045],stem:[.066,.294],cerebellum:[.29,.232]
+  }
+  const slots:Record<string,[number,number]>={
+    frontal:[-.33,-.46],parietal:[.24,-.46],temporal:[-.37,.32],occipital:[.48,-.265],
+    stem:[-.155,.414],cerebellum:[.38,.405]
+  }
+  const mirror=half==='Right'?-1:1
+  const fixedSlot=(id:string):[number,number]=>{
+    const [x,y]=slots[id]??slots[surface.get(item.ids[0])?.id??'']??[0,-.46]
+    return [x*mirror,y]
+  }
+  const used=new Set<string>()
+  for(const id of keys){
+   const meshes=byTarget.get(id)!
+   const bounds=new T.Box3()
+   for(const mesh of meshes)bounds.union(mesh.geometry.boundingBox!)
+   const middle=bounds.getCenter(v())
+   // Use a point on the actual mesh, even for thin, disjoint nerve branches.
+   const representative=()=>{
+    let best=Infinity
+    const candidate=v(),result=v()
+    for(const mesh of meshes){
+     const positions=mesh.geometry.getAttribute('position')
+     for(let j=0;j<positions.count;j++){
+      candidate.fromBufferAttribute(positions,j)
+      const score=middle.distanceToSquared(candidate)
+      if(score<best){best=score;result.copy(candidate)}
      }
     }
-    if(!dest)continue
-    x=dest.x;y=dest.y
-    let rx=x-w/2,ry=y-h/2
-    if(exterior&&profile&&ideal[id]){
-     const anchor:Record<string,[number,number]>={frontal:[-.33,-.46],parietal:[.24,-.46],temporal:[-.37,.32],occipital:[.48,-.265],stem:[-.155,.414],cerebellum:[.38,.405]}
-     rx=anchor[id][0]*unit*Math.sign(dir.z);ry=anchor[id][1]*unit
-    }else{
-     const d=Math.hypot(rx,ry)||1
-     if(d<unit*.12){ry=-h*.30;rx=(rx<0?-1:1)*w*.15}
-     else{rx+=80*rx/d;ry+=92*ry/d}
-    }
-    const length=Math.min(w*.38,byId[id].name.length*(tight?5.5:6.5)+(tight?24:33))
-    const endX=T.MathUtils.clamp(w/2+rx,length/2+12,w-length/2-12)
-    let endY=T.MathUtils.clamp(h/2+ry-lift,tight?66:margin,h-(tight?76:h>680?140:100))
-    for(let j=0;j<4;j++){
-     if(!occupied.some(o=>Math.abs(endY-o.y)<38&&Math.abs(endX-o.x)<(length+o.length)/2+12))break
-     endY+=ry<0?39:-39
-    }
-    if(Math.hypot(endX-x,endY-y)<32||endY>h-margin+5||endY<margin-5)continue
-    occupied.push({x:endX,y:endY,length});points.push({id,x,y,endX,endY})
+    return result
    }
+   const lateralAnchor=(sign:number)=>{
+    const [x,y]=exposed[id]
+    const normal=v(0,Math.sin(.095),sign*Math.cos(.095))
+    const across=v(sign,0,0).applyAxisAngle(normal,-sign*.164)
+    const upwards=v().crossVectors(normal,across)
+    const origin=v(0,4,0).addScaledVector(across,x*180*sign).addScaledVector(upwards,-y*180).addScaledVector(normal,300)
+    const ray=new T.Raycaster(origin,normal.negate())
+    ray.firstHitOnly=true
+    const hit=ray.intersectObjects(meshes,false)[0]
+    return hit?hit.point:undefined
+   }
+   const cortical=(outside||group&&item.group==='lobes')&&exposed[id]
+   // Choose the closest visible sample to the projected center in the
+   // starting view, once. This keeps small parts on their own colored patch.
+   const exposedSample=()=>{
+    if(!group&&!nucleusView&&!outside&&meshes.some(m=>m.userData.ghost))return undefined
+    const normal=v(Math.sin(this.az)*Math.cos(this.el),Math.sin(this.el),Math.cos(this.az)*Math.cos(this.el))
+    const across=v(Math.cos(this.az),0,-Math.sin(this.az))
+    const upwards=v().crossVectors(normal,across)
+    const extent=bounds.getSize(v())
+    const width=extent.dot(across.clone().set(Math.abs(across.x),Math.abs(across.y),Math.abs(across.z)))
+    const height=extent.dot(v(Math.abs(upwards.x),Math.abs(upwards.y),Math.abs(upwards.z)))
+    const ray=new T.Raycaster()
+    ray.firstHitOnly=true
+    for(let i=0;i<80;i++){
+     const a=i*2.39996323,r=Math.sqrt(i/80)*.56
+     const pos=middle.clone().addScaledVector(normal,500).addScaledVector(across,width*r*Math.cos(a)).addScaledVector(upwards,height*r*Math.sin(a))
+     ray.set(pos,normal.clone().negate())
+     const first=ray.intersectObjects(this.pickable,false)[0]
+     if(first?.object.userData.target===id)return first.point
+    }
+   }
+   const anchor=(cortical?lateralAnchor(mirror):exposedSample())??representative()
+   const partner=cortical&&half==='Both'?lateralAnchor(-1):undefined
+   let slot:[number,number]=outside?fixedSlot(id):[0,-.42]
+   if(outside&&used.has(slot.join()))slot=[0,-.35]
+   used.add(slot.join())
+   this.pins.push({id,anchor,partner,slot})
   }
-  this.onFrame({points,axes,view,zoom:this.zoom})
+  if(outside||!this.pins.length)return
+  // The positions of the labels are stable even while a pointer crosses
+  // a hemisphere boundary. Only the ends of the leader lines move.
+  const table:Record<number,[number,number][]>={
+   1:[[-.18,-.43]],2:[[-.29,-.42],[.29,.42]],
+   3:[[-.29,-.42],[.30,-.42],[0,.42]],
+   4:[[-.30,-.42],[.30,-.42],[.30,.42],[-.30,.42]],
+   5:[[-.30,-.42],[.30,-.42],[.45,.02],[.23,.42],[-.30,.42]],
+   6:[[-.30,-.42],[.30,-.42],[.45,.02],[.30,.42],[-.30,.42],[-.45,.02]]
+  }
+  const options=table[this.pins.length]
+  const right=v(Math.cos(this.az),0,-Math.sin(this.az))
+  const up=v(-Math.sin(this.az)*Math.sin(this.el),Math.cos(this.el),-Math.cos(this.az)*Math.sin(this.el))
+  const cost=this.pins.map(({anchor})=>{
+    const q=anchor.clone().sub(this.center)
+    return options.map(([x,y])=>Math.hypot(q.dot(right)/this.span-x,q.dot(up)/this.span+y))
+  })
+  let best=Infinity,solution:number[]=[]
+  function assign(order:number[],sum:number){
+   if(sum>=best)return
+   if(order.length===options.length){best=sum;solution=order;return}
+   for(let j=0;j<options.length;j++)if(!order.includes(j))assign([...order,j],sum+cost[order.length][j])
+  }
+  assign([],0)
+  this.pins.forEach((pin,i)=>pin.slot=options[solution[i]])
+ }
+ projectPins(dir:T.Vector3,exterior:boolean,lift:number):Point[]{
+  const {width:w,height:h,camera:cam,options:o}=this
+  const narrow=h<500
+  const top=narrow?76:86
+  const bottom=h-(narrow?84:h>680?140:100)
+  const unit=exterior?180*this.scale/this.zoom:Math.min(w,h*.91)
+  const mirror=o.half==='Right'||this.viewSide===-1?-1:1
+  return this.pins.map(({id,anchor,partner,slot})=>{
+    const world=anchor.clone()
+    // The projected pin moves continuously between homologous hemispheres
+    // through an anterior or posterior view, never switching triangles.
+    if(partner)world.lerp(partner,T.MathUtils.smoothstep(-dir.z,-.6,.6))
+    const q=world.project(cam)
+    const x=(q.x+1)*w/2,y=(1-q.y)*h/2
+    const length=Math.min(w*.38,byId[id].name.length*(narrow?5.8:6.7)+(narrow?29:38))
+    const gap=Math.min(w*.204,Math.max(length/2+14,Math.min(w*.196,100)))
+    const endX=T.MathUtils.clamp(w/2+slot[0]*unit*(exterior&&o.half==='Both'?mirror:1),gap,w-gap)
+    const endY=T.MathUtils.clamp(h/2+slot[1]*unit-lift,top,Math.max(top,bottom))
+    const nucleus=o.item.id==='thalamus'&&siblings(id)
+    const color=nucleus?memberColor(regionViews.thalamus,id):this.partnerIds.includes(id)?contextTint(id,this.partnerIds):o.item.id===id&&!exterior?focusColor:undefined
+    const ray=new T.Raycaster()
+    ray.firstHitOnly=true
+    ray.setFromCamera(new T.Vector2(q.x,q.y),cam)
+    const first=ray.intersectObjects(this.pickable,false)[0]
+    const hidden=!!first&&first.object.userData.target!==id
+    return {id,x,y,endX,endY,color,hidden}
+  })
  }
  hit(e:PointerEvent){
   const r=this.canvas.getBoundingClientRect()
   this.ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),this.camera)
-  return this.ray.intersectObjects(this.pickable,false)[0]?.object.userData.target??''
+  return (this.ray.intersectObjects(this.pickable,false)[0]??this.ray.intersectObjects(this.partners,false)[0])?.object.userData.target??''
  }
  highlight=(id:string)=>{
   if(id===this.hover)return
   this.hover=id
   this.canvas.style.cursor=id?'pointer':'grab'
-  for(const m of this.pickable)m.material.uniforms.highlight.value=+(m.userData.target===id)
+  for(const m of [...this.pickable,...this.partners])m.material.uniforms.highlight.value=+(m.userData.target===id)
   this.schedule()
  }
  block=(e:Event)=>e.preventDefault()

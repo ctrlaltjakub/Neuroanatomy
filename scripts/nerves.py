@@ -3,7 +3,7 @@ from brain import pack, OUT, np, trimesh
 from pathlib import Path
 import csv
 result=[]
-for fn,selection,base in [('NervousSystem100',[*range(3,10),178,180,189,190,191,193,196,198,*range(200,310),*range(310,632),673,675,676,685,695,696,701,710],10000),('CardioVascular41',[5,6,*range(116,140),149,*range(150,155),*range(159,178),341,342,352,*range(353,370),398,399,400,*range(614,632)],20000)]:
+for fn,selection,base in [('NervousSystem100',[*range(3,10),*range(17,310),*range(310,632),673,675,676,685,695,696,701,710],10000),('CardioVascular41',[5,6,87,88,111,112,*range(116,140),149,*range(150,158),*range(159,178),340,341,342,352,*range(353,371),386,387,398,399,400,554,567,*range(614,632),634,635,636,638],20000)]:
  for row in csv.reader(open(fn+'.tsv'),delimiter='\t'):
     i=int(row[0])
     if i not in selection or int(row[3])<=12: continue

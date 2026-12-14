@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {entries,plates,references,missing} from '../src/atlas.ts'
 import {unpack} from '../src/geometry.ts'
 const all=new Set<number>()
-for(const kind of ['brain','systems']){
+for(const kind of ['brain','systems','subcortex']){
  const buf=gunzipSync(readFileSync('public/models/'+kind+'.gz'))
  const parts=unpack(Uint8Array.from(buf).buffer)
  console.log(kind,parts.length,'surfaces')
@@ -38,3 +38,30 @@ for(const row of pathways){
  for(const key of row[3].split(' '))assert(entries.some(e=>e.id===key))
 }
 console.log('All languages and pathways are complete.')
+
+import {byId,collections,groups,regionViews,membersByMesh,memberColor} from '../src/atlas.ts'
+assert.deepEqual(collections.map(e=>e.group).sort(),groups.map(g=>g.id).sort())
+let branches=0
+for(const entry of [...collections,...Object.values(regionViews)]){
+ const members=entry.members!
+ assert.equal(members.length,new Set(members).size, entry.id+' repeated member')
+ const map=membersByMesh(entry)
+ const meshIds=[...entry.ids,...(entry.extra??[])]
+ assert.deepEqual(new Set(meshIds),new Set(map.keys()),entry.id+' meshes')
+ for(const id of meshIds){
+  assert(all.has(id),entry.id+' missing mesh '+id)
+  assert(members.includes(map.get(id)!.id),entry.id+' invalid pick target '+id)
+ }
+ for(const id of members)assert(byId[id]&&memberColor(entry,id),entry.id+' label '+id)
+ for(const fig of entry.figs)assert(plates[fig],entry.id+' missing figure '+fig)
+ for(const ref of entry.refs)assert(references[ref],entry.id+' missing ref '+ref)
+ for(const id of entry.pins??[])assert(members.includes(id)&&entry.ids.some(k=>map.get(k)?.id===id),entry.id+' misplaced pin '+id)
+ if(entry.id.startsWith('regions-')){
+  const parentId=entry.id.slice(8)
+  const ids=members.flatMap(id=>byId[id].ids)
+  assert.equal(new Set(ids).size,ids.length,parentId+' regions overlap')
+  assert.deepEqual(new Set(ids),new Set(byId[parentId].ids),parentId+' incomplete regional partition')
+  branches+=members.length
+ }else assert.equal(entry.overview?.length,3,entry.id+' translations')
+}
+console.log(collections.length,'collections,',Object.keys(regionViews).length,'regional views,',branches,'mapped subdivisions')
