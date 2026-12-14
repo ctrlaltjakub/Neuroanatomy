@@ -41,9 +41,9 @@ function loadBank(name:string){
   return geometry
  })().catch(e=>{delete banks[name];throw e})
 }
-function material(){
+function material(rearPlane:T.Vector4){
  return new T.ShaderMaterial({
-  uniforms:{tint:{value:new T.Color()},aoPower:{value:1},alpha:{value:1},highlight:{value:0},crease:{value:0}},
+  uniforms:{rearPlane:{value:rearPlane},rearAlpha:{value:0},tint:{value:new T.Color()},aoPower:{value:1},alpha:{value:1},highlight:{value:0},crease:{value:0}},
   vertexShader:`
    attribute float ao;
    varying float shade;
@@ -51,13 +51,15 @@ function material(){
    void main(){
     norm=normalMatrix*normal;
     shade=ao;
-    pos=position;
+    pos=(modelMatrix*vec4(position,1.)).xyz;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
   fragmentShader:`
    varying float shade;
    varying vec3 norm, pos;
    uniform vec3 tint;
+   uniform vec4 rearPlane;
+   uniform float rearAlpha;
    uniform float alpha,aoPower,highlight,crease;
    float random(vec3 p){
     p=fract(p*.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z);
@@ -75,7 +77,10 @@ function material(){
     float wrinkle=sin(pos.y*5.1+sin(pos.x*.29)*1.8+sin(pos.z*.33)*2.+pos.x*1.1);
     rgb+=crease*wrinkle*.025+.026*(random(floor(pos*9.))-.5);
     rgb+=highlight*vec3(.06,.055,.04);
-    gl_FragColor=vec4(rgb,alpha);
+    // Only the portion farther than the focus can gain opacity. A mesh
+    // spanning both sides is evaluated at the fragment, not at its centroid.
+    float behind=smoothstep(0.,1.,dot(rearPlane,vec4(pos,1.)));
+    gl_FragColor=vec4(rgb,mix(alpha,max(alpha,rearAlpha),behind));
    }`,
   side:T.DoubleSide
  })
@@ -99,6 +104,8 @@ export class Viewer{
  partners:Mesh[]=[]
  partnerIds:string[]=[]
  secondary:Mesh[]=[]
+ // All materials share the same camera-relative depth ramp.
+ rearPlane=new T.Vector4(0,0,0,0)
  focusCenter=v()
  focusRadius=0
  pairFit=false
@@ -251,7 +258,7 @@ export class Viewer{
     if(!visible)continue
     let mesh=this.meshes.get(key)
     if(!mesh){
-     mesh=new T.Mesh(g,material())
+     mesh=new T.Mesh(g,material(this.rearPlane))
      mesh.raycast=acceleratedRaycast;this.scene.add(mesh);this.meshes.set(key,mesh)
     }
     mesh.visible=true
@@ -272,6 +279,15 @@ export class Viewer{
     const internalAlpha=internal&&sel
     const relative=!!nearby||ghost&&context&&match&&bank==='systems'&&['arterial','veins'].includes(next)
     const backgroundAlpha=bank==='brain'?.009:match?.072:.022
+    // Cortical context is composed of many folds, with potentially several
+    // layers per ray. Thin branches and individual nuclei need stronger color.
+    const corticalPartner=!!nearby&&key>=1000&&key<=2035
+    const rearOpacity=adjacent ? .48
+      : nearby ? (corticalPartner ? .38 : .73)
+      : relative ? .57
+      : bank==='brain' ? .105
+      : match ? .36 : .155
+    u.rearAlpha.value=ghost?Math.min(.94,rearOpacity*(options.opacity??1)):0
     u.tint.value.copy(tint);u.alpha.value=internalAlpha?.68:ghost?backgroundAlpha*(dark?1.38:1)*(options.opacity??1):1;u.highlight.value=0
     u.aoPower.value=ghost?.4:isolate?.56:1
     u.crease.value=key>=300&&key<369?1:0
@@ -358,6 +374,12 @@ export class Viewer{
   cam.left=-w/(2*this.scale);cam.right=-cam.left;cam.top=h/(2*this.scale);cam.bottom=-cam.top
   const center=this.center.clone().addScaledVector(right,this.pan.x).addScaledVector(up,this.pan.y-lift/this.scale)
   cam.up.copy(up);cam.position.copy(center).addScaledVector(dir,900);cam.lookAt(center);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  // dir points from the model to the eye. The positive half-space is
+  // therefore the far side of the selection. Pan and zoom do not move it.
+  if(this.focusRadius>0){
+   const ramp=Math.max(.015,this.focusRadius*.48)
+   this.rearPlane.set(-dir.x,-dir.y,-dir.z,dir.dot(this.focusCenter)).multiplyScalar(1/ramp)
+  }else this.rearPlane.set(0,0,0,0)
   // Fade a related object progressively as its center passes in front
   // of the focus. The per-fragment stencil handles fine edges and holes.
   for(const m of this.secondary){

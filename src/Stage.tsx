@@ -69,7 +69,7 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
     {levels.map(([k,text])=><button key={k} onClick={()=>{setIsolate(false);setLayer(k);setMenu('')}}>{text}{layer===k&&<Check/>}</button>)}
     <div className="segment">{['Left','Both','Right'].map((k,i)=><button key={k} className={half===k?'on':''} onClick={()=>{setHalf(k);if(k!=='Both')viewer.current?.setView(k+' lateral')}}>{[t('Left','Lewa','Links'),t('Both','Obie','Beide'),t('Right','Prawa','Rechts')][i]}</button>)}</div>
     <label className="contextRange">{t('Context opacity','Widoczność otoczenia','Deckkraft der Umgebung')}<input type="range" min="0.05" max="1.6" step=".05" value={opacity} onChange={e=>{setIsolate(false);setOpacity(+e.target.value)}} /></label>
-    <p className="fine">{t('Dashed lines point to structures behind the visible surface.','Linie przerywane wskazują struktury za widoczną powierzchnią.','Gestrichelte Linien zeigen auf Strukturen hinter der sichtbaren Oberfläche.')}</p>
+    <p className="fine">{t('Anatomy behind the selection is more opaque. Dashed lines mark hidden points.','Struktury za wybranym obszarem są bardziej widoczne. Linie przerywane prowadzą do ukrytych punktów.','Strukturen hinter der Auswahl sind deutlicher sichtbar. Gestrichelte Linien markieren verdeckte Punkte.')}</p>
     <button onClick={toMRI}><ScanLine/>{t('MRI sections','Przekroje MR','MRT-Schnitte')}</button>
    </div>}
   </div>
