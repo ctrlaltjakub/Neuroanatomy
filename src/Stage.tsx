@@ -39,10 +39,10 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
     if(e.key==='-')viewer.current?.scaleBy(1/1.2)
   }}/>
   {state==='ready'&&labels&&<div className="markers">
-   <svg width="100%" height="100%">{frame.points.map(p=><g key={p.id} strokeWidth={1.2}>
-    <path d={`M${p.x},${p.y} L${p.endX},${p.endY}`} stroke="var(--guide)" strokeDasharray={p.hidden?"4 3":undefined}/>
-    <circle cx={p.x} cy={p.y} r={4.2} stroke="white" fill={p.hidden?'var(--surface)':p.id===item.id?'var(--accent)':'#47545c'} style={p.hidden?{stroke:'var(--guide)'}:undefined} strokeWidth={1.8}/>
-   </g>)}</svg>
+   <svg width="100%" height="100%" aria-hidden="true">{frame.points.flatMap(p=>p.leaders.map(({x,y,hidden,opacity},i)=><g key={p.id+i} opacity={opacity} strokeWidth={1.2}>
+    <path d={`M${x},${y} L${p.endX},${p.endY}`} stroke="var(--guide)" strokeDasharray={hidden?"4 3":undefined}/>
+    <circle cx={x} cy={y} r={4.2} stroke={hidden?'var(--guide)':'white'} fill={hidden?'var(--surface)':p.id===item.id?'var(--accent)':'#47545c'} strokeWidth={1.8}/>
+   </g>))}</svg>
    {frame.points.map(p=><button key={p.id} style={{left:p.endX,top:p.endY}} className={'tag '+(item.id===p.id?'active':'')} onClick={()=>pick(p.id)} onMouseEnter={()=>viewer.current?.highlight(p.id)} onMouseLeave={()=>viewer.current?.highlight('')}><i style={{background:p.color??(item.members?memberColor(item,p.id):byId[p.id].color)}}/>{name(p.id)}</button>)}
   </div>}
   {state!=='ready'&&<div className="loading">{state==='error'?<><p>{t('The 3D model needs WebGL 2 and a working connection.','Model 3D wymaga WebGL 2 i połączenia z siecią.','Das 3D-Modell benötigt WebGL 2 und eine Verbindung.')}</p><button onClick={()=>setRetry(retry+1)}>{t('Retry','Ponów','Erneut versuchen')}</button><button onClick={toMRI}><ScanLine/> MRI</button></>:<><div className="loader"/>{t('Preparing 3D anatomy…','Wczytywanie anatomii 3D…','3D-Anatomie wird geladen…')}</>}</div>}
@@ -69,6 +69,7 @@ export function Stage({item,pick,dark,full,setFull,openMenu,side,toMRI}:Props){
     {levels.map(([k,text])=><button key={k} onClick={()=>{setIsolate(false);setLayer(k);setMenu('')}}>{text}{layer===k&&<Check/>}</button>)}
     <div className="segment">{['Left','Both','Right'].map((k,i)=><button key={k} className={half===k?'on':''} onClick={()=>{setHalf(k);if(k!=='Both')viewer.current?.setView(k+' lateral')}}>{[t('Left','Lewa','Links'),t('Both','Obie','Beide'),t('Right','Prawa','Rechts')][i]}</button>)}</div>
     <label className="contextRange">{t('Context opacity','Widoczność otoczenia','Deckkraft der Umgebung')}<input type="range" min="0.05" max="1.6" step=".05" value={opacity} onChange={e=>{setIsolate(false);setOpacity(+e.target.value)}} /></label>
+    <p className="fine">{t('Dashed lines point to structures behind the visible surface.','Linie przerywane wskazują struktury za widoczną powierzchnią.','Gestrichelte Linien zeigen auf Strukturen hinter der sichtbaren Oberfläche.')}</p>
     <button onClick={toMRI}><ScanLine/>{t('MRI sections','Przekroje MR','MRT-Schnitte')}</button>
    </div>}
   </div>

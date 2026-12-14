@@ -15,10 +15,11 @@ export const regionRows:Record<string,string>={
  pituitary:'anteriorpit posteriorpit',cochlearnuc:'vcoch dcoch',
  cerebellum:'cbant cbpost nodulus cbx dentate deepcb cbwhite',
  cbant:'cbi cbiii cbiv cbv',cbpost:'cbvi crus1 crus2 cbviib cbviiia cbviiib cbix',
- mca:'m1 lenticulo m2 m3 m4'
+ mca:'m1 lenticulo m2 m3 m4',
+ m4:'mcaof mcapf mcapre mcacen mcapost mcapar mcapp mcaang mcaat mcat mcapt mcato'
 }
 export const regionPins:Record<string,string>={
- frontal:'precentral sfg mfg ifg fpole',temporal:'stg heschl mtg itg tpole',
+ m4:'mcapf mcacen mcapp mcaang mcaat mcapt',frontal:'precentral sfg mfg ifg fpole',temporal:'stg heschl mtg itg tpole',
  thalamus:'va vl vpl lgn anterior pulvinar',cerebellum:'cbant cbpost nodulus cbx',cbpost:'cbvi crus1 crus2 cbviiia cbix'
 }
 export const areas:Record<string,string>={
@@ -41,7 +42,7 @@ export const aliases:Record<string,string>={
  mca:'middle cerebral artery MCA arteria cerebri media M1 M2 M3 M4',
  willis:'circle of willis arterial circle koło willisa willis ring Willis-Kreis',
  lenticulo:'lenticulostriate lenticulo striate lateral striate perforators',
- m4:'central sulcus artery rolandic artery artery of precentral sulcus posterior parietal artery angular branch prefrontal artery temporal branches',
+ mcacen:'central sulcus artery',mcaang:'angular branch',
  hychiasm:'SCN SON jądro nadskrzyżowaniowe jądro nadwzrokowe Nucleus suprachiasmaticus Nucleus supraopticus',
  hyanterior:'PVN pole przedwzrokowe jądro przykomorowe nucleus paraventricularis präoptisches Gebiet',
  hysuperior:'DMH jądro grzbietowo-przyśrodkowe nucleus dorsomedialis lateral hypothalamus',

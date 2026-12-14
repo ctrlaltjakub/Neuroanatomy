@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Box,Layers3,Waypoints,BookOpen,Bookmark,Sun,Moon,ChevronDown,ChevronRight,ChevronLeft,Search,PanelLeftClose,Share2,Check,Info,ArrowUpRight,Expand,X,Menu,Library,Globe2,ScanLine,Brain,Activity,Stethoscope,MoveRight,ArrowDown,Link2,ZoomIn,ZoomOut,RotateCcw,ExternalLink,ArrowRight,Languages} from 'lucide-react'
+import {landmarks,byPart,type Landmark} from './landmarks'
 import {areas,aliases} from './regions'
 import {parents,regionViews,collections,collectionOf,memberColor,entries,byId,byGroup,groups,findEntries,plates,references,type Entry} from './atlas'
 import {LangContext,useLang,noteMap,groupMap,type Lang} from './lang'
@@ -26,10 +27,16 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  const {lang,t,name,group,fig}=useLang()
  const [dark,setDark]=useState(()=>get('theme','light')==='dark')
  const [saved,setSaved]=useState<string[]>(()=>{try{return JSON.parse(get('saved','[]')).filter((id:string)=>byId[id])}catch{return []}})
- const [item,setItem]=useState<Entry>(()=>byId[initial.get('id')||'frontal']||byId.frontal)
+ const [item,setItem]=useState<Entry>(()=>Object.hasOwn(byId,initial.get('id')??'')?byId[initial.get('id')!]:byId.frontal)
+ const [partKey,setPart]=useState(initial.get('part')??'')
+ const part=byPart.get(partKey)?.parent===item.id?byPart.get(partKey):undefined
+ const inside=landmarks.filter(entry=>entry.parent===item.id)
+ const ln=lang==='pl'?1:lang==='de'?2:0
+ const locator=t('3D region','Obszar 3D','3D-Region')
  const [panel,setPanel]=useState<'overview'|'regions'|'links'|'clinical'>(()=>initial.get('view')==='regions'&&regionViews[item.id]?'regions':'overview')
  const [from,setFrom]=useState('')
  const regionView=regionViews[item.id]
+ const viaGroup=from&&byId[from]?.members?.includes(item.id)?from:''
  const parent=parents[item.id]?.includes(from)?from:parents[item.id]?.[0]
  const inRegions=!!regionView&&panel==='regions'
  const [modal,open]=useState<Modal>(''),[language,setLanguage]=useState(false)
@@ -66,27 +73,30 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  const buttons=<><button className="saveLink" title={bookmarks} aria-label={bookmarks} onClick={()=>open('saved')}><Bookmark/>{bookmarks}{saved.length>0&&<b>{saved.length}</b>}</button></>
  const local=lang==='en'||allText?null:noteMap[item.id]
  const offset=lang==='pl'?2:5
- const norm=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replaceAll('ß','ss')
+ const norm=(s:string)=>s.toLowerCase().replace(/\b(?:brodmann(?:'s)? area|ba)\s*(?=\d)/g,'ba ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replaceAll('ß','ss')
  const term=norm(search.trim())
  const foundGroups=term?collections.filter(e=>norm([e.name,e.alt,aliases[e.id],...groupMap[e.group]].join(' ')).includes(term)):[]
  const foundItems=term?entries.filter(e=>norm([e.name,e.alt,aliases[e.id],areas[e.id],...(noteMap[e.id]?.slice(0,2)??[])].join(' ')).includes(term)):[]
- const matches=(e:Entry)=>[e.name,e.alt,...(e.members?groupMap[e.group]:noteMap[e.id]?.slice(0,2)??[])].some(label=>norm(label)===term)
+ const matches=(e:Entry)=>[e.name,e.alt,...(e.alt.split(' · ')),...(areas[e.id]??'').split(' · '),...(e.members?groupMap[e.group]:noteMap[e.id]?.slice(0,2)??[])].some(label=>norm(label)===term)
  const searchRows=term?Array.from(new Set([...foundGroups.filter(matches),...foundItems.filter(matches),...foundGroups,...foundItems,...(lang==='en'?[]:entries.filter(e=>norm(noteMap[e.id].slice(offset,offset+3).join(' ')).includes(term))),...findEntries(search),...foundGroups.flatMap(g=>g.members!.map(k=>byId[k]))])):[]
+ const exact=(e:Landmark)=>[...e.names,...e.aliases.split(' ').filter(a=>/^[A-Z0-9]{2,}$/.test(a))].some(n=>norm(n)===term)
+ const parts=term.length<2?[]:landmarks.filter(e=>norm([...e.names,e.aliases].join(' ')).includes(term))
+ const searchHits:(Entry|Landmark)[]=[...searchRows.filter(matches),...parts.filter(exact),...searchRows.filter(e=>!matches(e)&&e.members),...parts.filter(e=>!exact(e)),...searchRows.filter(e=>!matches(e)&&!e.members)]
  const link=new URL(location.href)
- link.search='';link.searchParams.set('id',item.id);if(lang!=='en')link.searchParams.set('lang',lang);if(mode==='mri')link.searchParams.set('view','mri');else if(inRegions)link.searchParams.set('view','regions')
+ link.search='';link.searchParams.set('id',item.id);if(part)link.searchParams.set('part',part.key);if(lang!=='en')link.searchParams.set('lang',lang);if(mode==='mri')link.searchParams.set('view','mri');else if(inRegions)link.searchParams.set('view','regions')
  const plate=plates[figure]
  const figs=Object.keys(plates).filter(k=>(fig(k)+' '+plates[k].author+' '+plates[k].title).toLowerCase().includes(gallery.trim().toLowerCase()))
  const stepName=path>=0?t(pathways[path][0],pathways[path][1],pathways[path][2]):''
  const [pathname,setPathname]=useState('')
  useEffect(()=>{save('theme',dark?'dark':'light');document.documentElement.style.colorScheme=dark?'dark':'light';document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#10181f':'#ffffff')},[dark])
  useEffect(()=>{save('saved',JSON.stringify(saved))},[saved])
- useEffect(()=>{scroller.current?.scrollTo(0,0)},[panel,item,lang,allText])
+ useEffect(()=>{scroller.current?.scrollTo(0,0)},[panel,item,lang,allText,partKey])
  useEffect(()=>{setAllText(false)},[lang,item])
  useEffect(()=>{
   document.title=name(item.id)+' · NeuroAtlas'
   if(location.search||item.id!=='frontal'||lang!=='en'||mode!=='atlas'||inRegions)history.replaceState(null,'',link.href)
   setPathname(link.href)
- },[item,mode,lang,inRegions])
+ },[item,mode,lang,inRegions,partKey])
  useEffect(()=>{if(modal){dialog.current?.showModal();dialog.current?.querySelector('.modalBody')?.scrollTo(0,0)}else dialog.current?.close()},[modal,figure])
  useEffect(()=>{
   if(search){const tree=drawerBox.current?.querySelector('.tree');if(tree)tree.scrollTop=0}else drawerBox.current?.querySelector('.selected,.chosen')?.scrollIntoView({block:'nearest'})
@@ -111,14 +121,20 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  function pick(id:string,preserve=false){
   if(!byId[id])return
   const e=byId[id]
-  setFrom(inRegions?item.id:'');setItem(e);setPanel('overview');query('');setDrawer(false);open('');setSheet(1)
+  setPart('');setFrom(inRegions||item.members?.includes(id)?item.id:'');setItem(e);setPanel('overview');query('');setDrawer(false);open('');setSheet(1)
   expand([e.group])
   if(!preserve)setPath(-1)
   if(mode==='mri'&&(e.ids[0]>=5000||e.members))setMode('atlas')
  }
  function explore(id:string){
   if(item.id!==id)pick(id)
-  setMode('atlas');setPanel('regions');setSheet(1);setFull(false)
+  setPart('');setMode('atlas');setPanel('regions');setSheet(1);setFull(false)
+ }
+ function openHit(hit:Entry|Landmark){
+  if('key' in hit){
+   visit(hit.parent);setPart(hit.key);setMode('atlas')
+   scroller.current?.scrollTo(0,0)
+  }else visit(hit.id)
  }
  function visit(id:string){pick(id);setFull(false)}
  function show(key:string){setFigure(key);zoom(1);setOrigin(modal);open('figure')}
@@ -132,6 +148,7 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
  }
  const iconPanel=(name:string,icon:React.ReactNode,fn:()=>void)=><button className="icon" title={name} aria-label={name} onClick={fn}>{icon}</button>
  const row=(e:Entry)=>e.members?<button className="groupRow" key={e.id} onClick={()=>visit(e.id)}><Illustration id={e.group}/><span><strong>{name(e.id)}</strong><small>{groupTitle} · {e.members.length} {structures.toLowerCase()}</small></span><ChevronRight size={15}/></button>:<button key={e.id} className={'row '+(item===e?'selected':'')} aria-current={item===e?'true':undefined} onClick={()=>visit(e.id)}><i style={{background:e.color}}/><span>{name(e.id)}</span>{saved.includes(e.id)&&<Bookmark size={13} fill="currentColor"/>}</button>
+ const searchHit=(hit:Entry|Landmark)=>'key' in hit?<button key={'find-'+hit.key} className="partRow" onClick={()=>openHit(hit)}><Layers3/><span>{hit.names[ln]}<small>{locator} · {name(hit.parent)}</small></span><ChevronRight size={15}/></button>:row(hit)
  const thumb=(k:string)=><button key={k} className="plate" onClick={()=>show(k)} title={fig(k)}><img loading="lazy" src={plates[k].file} alt={fig(k)}/><span><Expand size={14}/></span></button>
  const languagePicker=<div className="lang">
    <button aria-label={t('Language','Język','Sprache')+' '+lang.toUpperCase()} onClick={()=>setLanguage(!language)} aria-expanded={language}><Globe2/><strong>{lang.toUpperCase()}</strong><ChevronDown size={14}/></button>
@@ -148,9 +165,9 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
    {drawer&&<div className="shade" onClick={()=>setDrawer(false)}/>}
    <aside ref={drawerBox} className={'index '+(drawer?'open':'')} aria-label={structures}>
     <div className="indexTitle"><h2>{structures}</h2>{iconPanel(t('Hide structures','Ukryj struktury','Strukturen ausblenden'),<PanelLeftClose/>,()=>{setDrawer(false);setSide(false)})}</div>
-    <div className="finder"><Search/><input ref={input} placeholder={t('Search structures…','Szukaj struktur…','Strukturen suchen…')} aria-label={structures} value={search} onKeyDown={e=>{if(e.key==='Enter'&&searchRows[0])visit(searchRows[0].id)}} onChange={e=>query(e.target.value)}/>{search?<button aria-label={close} onClick={()=>query('')}><X/></button>:<kbd>/</kbd>}</div>
+    <div className="finder"><Search/><input ref={input} placeholder={t('Search the atlas…','Szukaj w atlasie…','Atlas durchsuchen…')} aria-label={structures} value={search} onKeyDown={e=>{if(e.key==='Enter'&&searchHits[0])openHit(searchHits[0])}} onChange={e=>query(e.target.value)}/>{search?<button aria-label={close} onClick={()=>query('')}><X/></button>:<kbd>/</kbd>}</div>
     <div className="tree">
-     {search.trim()?<div className="found">{searchRows.length?searchRows.map(row):<p>{t('No matching structures','Nie znaleziono struktur','Keine passenden Strukturen')}</p>}</div>:groups.map(g=><div key={g.id} className="branch">
+     {search.trim()?<div className="found">{searchHits.length?searchHits.map(searchHit):<p>{t('No matching structures','Nie znaleziono struktur','Keine passenden Strukturen')}</p>}</div>:groups.map(g=><div key={g.id} className="branch">
       <div className={'parent '+(isGroup&&item.group===g.id?'chosen':'')}>
        <button className="openGroup" onClick={()=>visit(collectionOf(g.items[0]).id)} title={t('View whole group','Pokaż całą grupę','Ganze Gruppe anzeigen')+' · '+group(g.id)}>
         <Illustration id={g.id}/><span>{group(g.id)}</span><small>{collectionOf(g.items[0]).members?.length}</small>
@@ -170,7 +187,7 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
    <section aria-label={name(item.id)} className="detail">
     <button className="grip" aria-label={t('Resize panel','Zmień rozmiar','Größe ändern')} onPointerDown={e=>{dragging.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerUp={e=>{const d=e.clientY-dragging.current;setSheet(Math.abs(d)<12?(sheet===1?2:1):d>0?Math.max(0,sheet-1):Math.min(2,sheet+1))}} onKeyDown={e=>{if(e.key==='Enter')setSheet(sheet===1?2:1)}}><span/></button>
     <div className="detailHead" onPointerDown={e=>{touch.current=e.clientY}} onPointerUp={e=>{if(Math.abs(touch.current-e.clientY)>28)setSheet(touch.current<e.clientY?0:2)}}>
-     <div className="crumb"><button onClick={()=>{if(parent){explore(parent);return}if(!isGroup){visit(collectionOf(item).id);return}expand([item.group]);setSide(true);setDrawer(true)}}><i style={{background:item.color}}/>{isGroup?groupTitle+' · '+item.members!.length:parent?name(parent):group(item.group)}{!isGroup&&<ChevronRight size={14}/>}</button>
+     <div className="crumb"><button onClick={()=>{if(viaGroup){visit(viaGroup);return}if(parent){explore(parent);return}if(!isGroup){visit(collectionOf(item).id);return}expand([item.group]);setSide(true);setDrawer(true)}}><i style={{background:item.color}}/>{isGroup?groupTitle+' · '+item.members!.length:viaGroup?name(viaGroup):parent?name(parent):group(item.group)}{!isGroup&&<ChevronRight size={14}/>}</button>
      <div>{iconPanel(mark,<Bookmark className={isSaved?'saved':''} fill={isSaved?'currentColor':'none'}/>,()=>setSaved(isSaved?saved.filter(x=>x!==item.id):[...saved,item.id]))}
      {iconPanel(share,copied?<Check className="saved"/>:<Share2/>,shareLink)}</div></div>
      <h1 onClick={()=>{if(sheet===0)setSheet(1)}}>{name(item.id)}</h1>
@@ -179,6 +196,11 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
     <div className={'tabs '+(regionView?'four':'')}>{tabs.filter(([k])=>k!=='regions'||regionView).map(([k,label])=><button key={k} aria-pressed={panel===k} data-panel={k} className={panel===k?'current':''} onClick={()=>{if(k==='regions'){explore(item.id);return}setPanel(k);if(sheet===0)setSheet(1)}}>{label}</button>)}</div>
     <div className="detailsScroll" ref={scroller}>
      {path>=0&&<div className="pathNote"><Waypoints/>{t(pathways[path][5],pathways[path][6],pathways[path][7])}<button onClick={()=>show(pathways[path][4])}>{fig(pathways[path][4])}<ArrowUpRight/></button></div>}
+     {part&&panel==='overview'&&<div className="partCard">
+      <div><h3>{part.names[ln]}</h3><button aria-label={close} onClick={()=>setPart('')}><X/></button></div>
+      <p>{part.notes[ln]}</p>
+      <small><Layers3/>{t('The model shows the larger region. This structure has no separate 3D boundary.','Model pokazuje większy obszar. Ta struktura nie ma osobno wyznaczonych granic 3D.','Das Modell zeigt die übergeordnete Region. Für diese Struktur gibt es keine eigene 3D-Grenze.')}</small>
+     </div>}
      {inRegions&&<>
       <h3><Layers3/>{t('Regions & functions','Obszary i funkcje','Areale und Funktionen')}</h3>
       <p className="fine">{regionView.members!.some(id=>areas[id])?
@@ -201,10 +223,15 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
       {regionView&&<button className="explore" onClick={()=>explore(item.id)}><Layers3/>{item.id==='thalamus'?t('Explore thalamic regions','Podział wzgórza','Thalamusgebiete'):t('Explore regions','Zobacz obszary','Areale ansehen')}<small>{regionView.members!.length}</small><ChevronRight size={15}/></button>}
       <h3><Activity/>{t('Key functions','Główne funkcje','Funktionen')}</h3>
       <ul className="functions">{(local?local[offset+1].split('/'):item.tasks).map((text:string)=><li key={text}>{text}</li>)}</ul>
+      {inside.length>0&&<div className="inside">
+       <h3><Layers3/>{t('Within this region','W tej okolicy','In dieser Region')}</h3>
+       <p className="fine">{t('Select a name for its location and role. These features share the larger 3D outline.','Wybierz nazwę, aby poznać położenie i rolę. W modelu pokazano wspólny obrys większego obszaru.','Wähle einen Namen für Lage und Funktion. Das 3D-Modell zeigt die gemeinsame größere Region.')}</p>
+       <div className="memberList">{inside.map(e=><button key={e.key} className={part===e?'current':''} onClick={()=>openHit(e)}>{e.names[ln]}<ChevronRight size={14}/></button>)}</div>
+      </div>}
      </>}
      {panel==='links'&&<><h3><Waypoints/>{t('Connections & relations','Połączenia i relacje','Verbindungen & Lage')}</h3>
       <p className="fine">{t('Selected pathways and nearby structures. Some links are indirect.','Wybrane drogi i struktury sąsiednie. Część połączeń jest pośrednia.','Ausgewählte Bahnen und Nachbarstrukturen. Einige Verbindungen sind indirekt.')}</p>
-      {item.links.map(({id,detail,source},i)=><button className="relation" key={id+i} onClick={()=>visit(id)}><span><i style={{background:byId[id].color}}/>{source?name(source)+' · ':''}{name(id)}<ChevronRight/></span>{(!local&&!isGroup||isGroup&&lang==='en'||allText)&&<p>{detail}</p>}</button>)}
+      {item.links.map(({id,detail,source},i)=><button className="relation" key={id+i} onClick={()=>visit(id)}><span><i style={{background:byId[id].color}}/>{source?name(source)+' · ':''}{name(id)}<ChevronRight/></span>{lang==='en'||allText?<p>{detail}</p>:<p>{noteMap[id][offset+1].split('/').join(' · ')}</p>}</button>)}
      </>}
      {panel==='clinical'&&<>
       <h3><Stethoscope/>{t('Possible effects of damage','Możliwe skutki uszkodzenia','Mögliche Ausfälle')}</h3> {item.members?item.members.map(id=><button className="relation" key={id} onClick={()=>visit(id)}><span><i style={{background:memberColor(item,id)}}/>{name(id)}<ChevronRight/></span><p>{lang==='en'||allText?byId[id].damage:noteMap[id][offset+2]}</p></button>):<p className="intro">{local?local[offset+2]:item.damage}</p>}
@@ -240,7 +267,7 @@ function App({setLang}:{setLang:(l:Lang)=>void}){
     <div className="related">{entries.filter(e=>e.figs.includes(figure)).map(e=><button key={e.id} onClick={()=>visit(e.id)}>{name(e.id)}</button>)}</div></>}
     {modal==='about'&&<div className="info">
      <h3><BookOpen/>{name(item.id)}</h3>
-     {item.refs.map(id=><a target="_blank" rel="noreferrer" key={id} href={references[id].url}>{references[id].title} · {references[id].author}<ArrowUpRight/></a>)}
+     {[...new Set([...item.refs,...inside.map(e=>e.ref)])].map(id=><a target="_blank" rel="noreferrer" key={id} href={references[id].url}>{references[id].title} · {references[id].author}<ArrowUpRight/></a>)}
      <h3>{t('Atlas coverage','Zakres atlasu','Umfang')}</h3>
      <p>{t('An educational selection of human anatomy. The study notes and translations have not been independently reviewed by a clinician. Boundaries, function and lesion effects vary. This atlas is unsuitable for diagnosis or treatment.','Wybrane struktury anatomiczne człowieka do nauki. Opisy i tłumaczenia nie przeszły niezależnej weryfikacji klinicznej. Granice, funkcje i objawy mogą się różnić. Atlas nie służy do diagnostyki ani leczenia.','Eine Auswahl der menschlichen Anatomie zum Lernen. Texte und Übersetzungen wurden nicht unabhängig klinisch geprüft. Grenzen, Funktionen und Symptome variieren. Der Atlas eignet sich nicht für Diagnostik oder Therapie.')}</p>
      <h3>{t('Models & licenses','Modele i licencje','Modelle & Lizenzen')}</h3>

@@ -65,3 +65,10 @@ for(const entry of [...collections,...Object.values(regionViews)]){
  }else assert.equal(entry.overview?.length,3,entry.id+' translations')
 }
 console.log(collections.length,'collections,',Object.keys(regionViews).length,'regional views,',branches,'mapped subdivisions')
+import {landmarks,byPart} from '../src/landmarks.ts'
+assert.equal(landmarks.length,byPart.size)
+for(const part of landmarks){
+ assert(byId[part.parent]&&references[part.ref],part.key)
+ assert(part.notes.length===3&&part.names.every(Boolean)&&part.notes.every(Boolean),part.key)
+}
+console.log(landmarks.length,'searchable landmarks with regional boundaries')

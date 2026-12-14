@@ -9,7 +9,8 @@ export const views:Record<string,[number,number]>={
  'Superior':[0,Math.PI/2],'Inferior':[0,-Math.PI/2]
 }
 export type Options={opacity?:number;nuclei?:boolean;detail?:boolean;item:Entry;isolate:boolean;layer:string;half:string;labels:boolean;dark:boolean}
-export type Point={color?:string;hidden?:boolean;id:string;x:number;y:number;endX:number;endY:number}
+type Leader={x:number;y:number;hidden:boolean;opacity:number}
+export type Point={color?:string;id:string;leaders:Leader[];endX:number;endY:number}
 export type Frame={points:Point[];axes:{x:number;y:number;z:number;label:string}[];view:string;zoom:number}
 const v=(...args:number[])=>new T.Vector3(...args)
 const landmarkChange=(e:Entry)=>e.group==='sulci'||e.group==='gyri'||e.group==='cerebellar'||e.group==='stem'
@@ -491,26 +492,32 @@ export class Viewer{
   const top=narrow?76:86
   const bottom=h-(narrow?84:h>680?140:100)
   const unit=exterior?180*this.scale/this.zoom:Math.min(w,h*.91)
-  const mirror=o.half==='Right'||this.viewSide===-1?-1:1
+  const mirror=this.viewSide
   return this.pins.map(({id,anchor,partner,slot})=>{
-    const world=anchor.clone()
-    // The projected pin moves continuously between homologous hemispheres
-    // through an anterior or posterior view, never switching triangles.
-    if(partner)world.lerp(partner,T.MathUtils.smoothstep(-dir.z,-.6,.6))
-    const q=world.project(cam)
-    const x=(q.x+1)*w/2,y=(1-q.y)*h/2
+    // Fade between two fixed surface anchors. A single interpolated 3D
+    // point could land in empty space or in a neighboring lobe.
+    const blend=partner?T.MathUtils.smoothstep(-dir.z,-.26,.26):0
+    const leaders:Leader[]=[]
+    const project=(point:T.Vector3,opacity:number)=>{
+     if(opacity<=.001)return
+     const q=point.clone().project(cam)
+     const x=(q.x+1)*w/2,y=(1-q.y)*h/2
+     const ray=new T.Raycaster()
+     ray.firstHitOnly=true
+     ray.setFromCamera(new T.Vector2(q.x,q.y),cam)
+     const first=ray.intersectObjects(this.pickable,false)[0]
+     const hidden=!!first&&first.object.userData.target!==id
+     leaders.push({x,y,hidden,opacity})
+    }
+    project(anchor,1-blend)
+    if(partner)project(partner,blend)
     const length=Math.min(w*.38,byId[id].name.length*(narrow?5.8:6.7)+(narrow?29:38))
     const gap=Math.min(w*.204,Math.max(length/2+14,Math.min(w*.196,100)))
     const endX=T.MathUtils.clamp(w/2+slot[0]*unit*(exterior&&o.half==='Both'?mirror:1),gap,w-gap)
     const endY=T.MathUtils.clamp(h/2+slot[1]*unit-lift,top,Math.max(top,bottom))
     const nucleus=o.item.id==='thalamus'&&siblings(id)
     const color=nucleus?memberColor(regionViews.thalamus,id):this.partnerIds.includes(id)?contextTint(id,this.partnerIds):o.item.id===id&&!exterior?focusColor:undefined
-    const ray=new T.Raycaster()
-    ray.firstHitOnly=true
-    ray.setFromCamera(new T.Vector2(q.x,q.y),cam)
-    const first=ray.intersectObjects(this.pickable,false)[0]
-    const hidden=!!first&&first.object.userData.target!==id
-    return {id,x,y,endX,endY,color,hidden}
+    return {id,leaders,endX,endY,color}
   })
  }
  hit(e:PointerEvent){

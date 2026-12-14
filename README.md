@@ -31,3 +31,9 @@ Use Node.js 24 and run `npm ci`, then `npm run dev`. Use `npm run build` for a p
 The default language is English. Polish and German provide localized summaries and an option to read the extended English text. Original image labels and citation titles are preserved. Language, theme and bookmarks use local storage. A share URL includes the current entry, language and viewer mode.
 
 Use drag to rotate, Shift + drag to pan, wheel or pinch to zoom. Two fingers pan the touch view. Arrow keys and plus/minus work with the 3D canvas focused. Press / to search. On small screens pull the detail handle to resize the sheet. WebGL 2 and a modern browser with DecompressionStream are required for the interactive model. No user account or server-side database is needed.
+
+## Coverage and limitations
+
+This edition has **285 selectable entries** with model geometry, organized in **20 searchable collections**. Geometry is sometimes shared or aggregated. There are 18 regional views with 94 subdivision links, 382 selected relationships, 59 attributed figures and eight guided pathways. See [the data index](src/entries.ts) for the exact coverage. A further 39 named [landmarks](src/landmarks.ts) are searchable by their location. Each such result explains which larger model is being used and carries a warning about the missing independent boundary. For example, [locus coeruleus](https://neuroanatomy.jakub.computer/?id=pons&part=lc) opens the pons. A region's clinical notes cover the selected model as a whole.
+
+The viewer can switch between independent source models as you navigate. It does not infer a subject's vessel course, histology, fiber geometry or functional map from a surface mesh. A grouping can show extra nearby structures for context, such as the pituitary in the diencephalon view. The complete searchable index is available from the main search field and the group navigation.
