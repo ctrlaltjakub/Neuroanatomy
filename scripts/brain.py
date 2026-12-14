@@ -82,6 +82,6 @@ def generate():
         coords=v[:,[1,2,0]]*[-1,1,-1]+[-8,8,0]
         parts.append((i,coords,f,np.ones(len(v))))
     pack(parts,'brain.gz')
-    (OUT/'landmarks.json').write_text(json.dumps(keypoints,separators=(',',':')))
+    (OUT.parent.parent/'src/landmarks.json').write_text(json.dumps(keypoints,separators=(',',':')))
     print('surfaces',len(parts),'triangles',sum(len(p[2]) for p in parts))
 if __name__=='__main__':generate()

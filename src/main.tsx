@@ -1,0 +1,218 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import {Box,Layers3,Waypoints,BookOpen,Bookmark,Sun,Moon,ChevronDown,ChevronRight,ChevronLeft,Search,PanelLeftClose,Share2,Check,Info,ArrowUpRight,Expand,X,Menu,Library,Globe2,ScanLine,Brain,Activity,Stethoscope,MoveRight,ArrowDown,Link2,ZoomIn,ZoomOut,RotateCcw,ExternalLink,ArrowRight,Languages} from 'lucide-react'
+import {entries,byId,byGroup,groups,findEntries,plates,references,type Entry} from './atlas'
+import {LangContext,useLang,noteMap,figureMap,type Lang} from './lang'
+import {Stage} from './Stage'
+import {Mri} from './Mri'
+import {Illustration} from './Illustration'
+import {pathways} from './pathways'
+import '@fontsource-variable/inter/index.css'
+import '@fontsource-variable/inter/wght-italic.css'
+import '@fontsource-variable/manrope/index.css'
+import './styles.css'
+type Modal='saved'|'gallery'|'about'|'pathways'|'figure'|'menu'|'share'|''
+const languages={en:'English',pl:'Polski',de:'Deutsch'}
+const get=(key:string,initial:string)=>{try{return localStorage.getItem('neuro-'+key)??initial}catch{return initial}}
+function save(key:string,value:string){try{localStorage.setItem('neuro-'+key,value)}catch{}}
+const initial=new URLSearchParams(location.search)
+function Root(){
+ const [lang,change]=useState<Lang>(()=>{const key=initial.get('lang')||get('lang','en');return key==='pl'||key==='de'?key:'en'})
+ useEffect(()=>{document.documentElement.lang=lang;save('lang',lang)},[lang])
+ return <LangContext.Provider value={lang}><App setLang={change}/></LangContext.Provider>
+}
+function App({setLang}:{setLang:(l:Lang)=>void}){
+ const {lang,t,name,group,fig}=useLang()
+ const [dark,setDark]=useState(()=>get('theme','light')==='dark')
+ const [saved,setSaved]=useState<string[]>(()=>{try{return JSON.parse(get('saved','[]')).filter((id:string)=>byId[id])}catch{return []}})
+ const [item,setItem]=useState<Entry>(()=>byId[initial.get('id')||'frontal']||byId.frontal)
+ const [panel,setPanel]=useState<'overview'|'links'|'clinical'>('overview')
+ const [modal,open]=useState<Modal>(''),[language,setLanguage]=useState(false)
+ const [side,setSide]=useState(true),[drawer,setDrawer]=useState(false),[full,setFull]=useState(false)
+ const [mode,setMode]=useState(initial.get('view')==='mri'?'mri':'atlas')
+ const [search,query]=useState(''),[expanded,expand]=useState([item.group])
+ const [sheet,setSheet]=useState(1),[copied,setCopied]=useState(false)
+ const [figure,setFigure]=useState('728'),[gallery,setGallery]=useState('')
+ const [path,setPath]=useState(-1),[step,setStep]=useState(0),[figureScale,zoom]=useState(1)
+ const [origin,setOrigin]=useState<Modal>('')
+ const [allText,setAllText]=useState(false)
+ const scroller=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null),dialog=useRef<HTMLDialogElement>(null)
+ const drawerBox=useRef<HTMLElement>(null)
+ const dragging=useRef(0)
+ const touch=useRef(0)
+ const isSaved=saved.includes(item.id)
+ const at=entries.indexOf(item)
+ const front=t('3D Atlas','Atlas 3D','3D-Atlas')
+ const structures=t('Structures','Struktury','Strukturen')
+ const bookmarks=t('Saved','Zapisane','Gespeichert')
+ const help=t('About & sources','O atlasie i źródłach','Über den Atlas & Quellen')
+ const titleMRI=t('MRI slices','Przekroje MR','MRT-Schnitte'),routes=t('Pathways','Drogi','Bahnen'),library=t('Figures','Ryciny','Abbildungen')
+ const back=t('Back','Wstecz','Zurück'),close=t('Close','Zamknij','Schließen')
+ const theme=dark?t('Light mode','Tryb jasny','Heller Modus'):t('Dark mode','Tryb ciemny','Dunkler Modus')
+ const mark=isSaved?t('Remove bookmark','Usuń zakładkę','Lesezeichen entfernen'):t('Save structure','Zapisz strukturę','Struktur speichern')
+ const share=t('Share','Udostępnij','Teilen')
+ const tabs=[['overview',t('Overview','Opis','Überblick')],['links',t('Connections','Połączenia','Verbindungen')],['clinical',t('Clinical','Klinika','Klinik')]] as const
+ const slots=path>=0?pathways[path][3].split(' '):[]
+ const nav=<> <button className={mode==='atlas'?'current':''} onClick={()=>switchMode('atlas')}><Box/>{front}</button><button className={mode==='mri'?'current':''} onClick={()=>switchMode('mri')}><Layers3/>{titleMRI}</button><button onClick={()=>open('pathways')}><Waypoints/>{routes}</button><button onClick={()=>{setGallery('');open('gallery')}}><BookOpen/>{library}</button></>
+ const buttons=<><button className="saveLink" title={bookmarks} aria-label={bookmarks} onClick={()=>open('saved')}><Bookmark/>{bookmarks}{saved.length>0&&<b>{saved.length}</b>}</button></>
+ const local=lang==='en'||allText?null:noteMap[item.id]
+ const offset=lang==='pl'?2:5
+ const searchRows=search.trim()?Array.from(new Set([...entries.filter(e=>(name(e.id)+' '+group(e.group)).toLowerCase().includes(search.toLowerCase())),...findEntries(search)])):[]
+ const link=new URL(location.href)
+ link.search='';link.searchParams.set('id',item.id);if(lang!=='en')link.searchParams.set('lang',lang);if(mode==='mri')link.searchParams.set('view','mri')
+ const plate=plates[figure]
+ const figs=Object.keys(plates).filter(k=>(fig(k)+' '+plates[k].author+' '+plates[k].title).toLowerCase().includes(gallery.trim().toLowerCase()))
+ const stepName=path>=0?t(pathways[path][0],pathways[path][1],pathways[path][2]):''
+ const [pathname,setPathname]=useState('')
+ useEffect(()=>{save('theme',dark?'dark':'light');document.documentElement.style.colorScheme=dark?'dark':'light';document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#10181f':'#ffffff')},[dark])
+ useEffect(()=>{save('saved',JSON.stringify(saved))},[saved])
+ useEffect(()=>{scroller.current?.scrollTo(0,0)},[panel,item,lang,allText])
+ useEffect(()=>{setAllText(false)},[lang,item])
+ useEffect(()=>{
+  document.title=name(item.id)+' · NeuroAtlas'
+  if(location.search||item.id!=='frontal'||lang!=='en'||mode!=='atlas')history.replaceState(null,'',link.href)
+  setPathname(link.href)
+ },[item,mode,lang])
+ useEffect(()=>{if(modal){dialog.current?.showModal();dialog.current?.querySelector('.modalBody')?.scrollTo(0,0)}else dialog.current?.close()},[modal,figure])
+ useEffect(()=>{
+  if(!search)drawerBox.current?.querySelector('.selected')?.scrollIntoView({block:'nearest'})
+ },[item,drawer,search,side])
+ useEffect(()=>{
+  const key=(e:KeyboardEvent)=>{
+   if(e.key==='Escape'){
+    if(modal)return
+    if(language)setLanguage(false)
+    else if(drawer)setDrawer(false)
+    else if(full)setFull(false)
+    else if(search)query('')
+   }
+   if((e.key==='/'||(e.key==='k'&&(e.ctrlKey||e.metaKey)))&&!modal&&!(e.target instanceof HTMLInputElement)){
+    e.preventDefault();searchFocus()
+   }
+  }
+  window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key)
+ })
+ function searchFocus(){setDrawer(true);setSide(true);setFull(false);setTimeout(()=>input.current?.focus(),50)}
+ function switchMode(m:string){setMode(m);open('');setFull(false);setDrawer(false);setSheet(1);setPath(-1)}
+ function pick(id:string,preserve=false){
+  if(!byId[id])return
+  const e=byId[id]
+  setItem(e);setPanel('overview');query('');setDrawer(false);open('');setSheet(1)
+  expand([e.group])
+  if(!preserve)setPath(-1)
+  if(mode==='mri'&&(e.ids[0]>=5000))setMode('atlas')
+ }
+ function visit(id:string){pick(id);setFull(false)}
+ function show(key:string){setFigure(key);zoom(1);setOrigin(modal);open('figure')}
+ function walk(p:number,i:number){
+  setPath(p);setStep(i);setMode('atlas');setFull(false)
+  pick(pathways[p][3].split(' ')[i],true)
+ }
+ async function shareLink(){
+  try{await navigator.clipboard.writeText(link.href);setCopied(true);setTimeout(()=>setCopied(false),2200)}
+  catch{open('share')}
+ }
+ const iconPanel=(name:string,icon:React.ReactNode,fn:()=>void)=><button className="icon" title={name} aria-label={name} onClick={fn}>{icon}</button>
+ const row=(e:Entry)=><button key={e.id} className={'row '+(item===e?'selected':'')} aria-current={item===e?'true':undefined} onClick={()=>visit(e.id)}><i style={{background:e.color}}/><span>{name(e.id)}</span>{saved.includes(e.id)&&<Bookmark size={13} fill="currentColor"/>}</button>
+ const thumb=(k:string)=><button key={k} className="plate" onClick={()=>show(k)} title={fig(k)}><img loading="lazy" src={plates[k].file} alt={fig(k)}/><span><Expand size={14}/></span></button>
+ const languagePicker=<div className="lang">
+   <button aria-label={t('Language','Język','Sprache')} onClick={()=>setLanguage(!language)} aria-expanded={language}><Globe2/><strong>{lang.toUpperCase()}</strong><ChevronDown size={14}/></button>
+   {language&&<><div className="dismiss fixed" onClick={()=>setLanguage(false)}/><div className="popup langMenu">{Object.entries(languages).map(([k,label])=><button key={k} lang={k} onClick={()=>{setLang(k as Lang);setLanguage(false)}}>{label}{lang===k&&<Check/>}</button>)}</div></>}
+  </div>
+ return <div className={'app '+(dark?'dark ':'')+(full?'full ':'')+(side?'':'folded ')+'sheet'+sheet}>
+  <header>
+   <button className="mobile icon" title={t('Menu','Menu','Menü')} onClick={()=>open('menu')}><Menu/></button>
+   <button className="brand" onClick={()=>{switchMode('atlas');visit('frontal')}}><img src="/mark.svg" alt=""/>NeuroAtlas</button>
+   <nav>{nav}</nav>
+   <div className="tools"><button className="mobile icon" aria-label={structures} onClick={searchFocus}><Search/></button>{buttons}<span/>{languagePicker}{iconPanel(theme,dark?<Sun/>:<Moon/>,()=>setDark(!dark))}</div>
+  </header>
+  <div className="workspace">
+   {drawer&&<div className="shade" onClick={()=>setDrawer(false)}/>}
+   <aside ref={drawerBox} className={'index '+(drawer?'open':'')} aria-label={structures}>
+    <div className="indexTitle"><h2>{structures}</h2>{iconPanel(t('Hide structures','Ukryj struktury','Strukturen ausblenden'),<PanelLeftClose/>,()=>{setDrawer(false);setSide(false)})}</div>
+    <div className="finder"><Search/><input ref={input} placeholder={t('Search structures…','Szukaj struktur…','Strukturen suchen…')} aria-label={structures} value={search} onKeyDown={e=>{if(e.key==='Enter'&&searchRows[0])visit(searchRows[0].id)}} onChange={e=>query(e.target.value)}/>{search?<button aria-label={close} onClick={()=>query('')}><X/></button>:<kbd>/</kbd>}</div>
+    <div className="tree">
+     {search.trim()?<div className="found">{searchRows.length?searchRows.map(row):<p>{t('No matching structures','Nie znaleziono struktur','Keine passenden Strukturen')}</p>}</div>:groups.map(g=><div key={g.id} className="branch">
+      <button className="parent" aria-expanded={expanded.includes(g.id)} onClick={()=>expand(expanded.includes(g.id)?expanded.filter(x=>x!==g.id):[g.id,...expanded])}>
+       <Illustration id={g.id}/><span>{group(g.id)}</span><small>{g.items.length}</small><ChevronRight size={15}/>
+      </button>
+      {expanded.includes(g.id)&&<div className="children">{g.items.map(row)}</div>}
+     </div>)}
+    </div>
+    <button className="about" onClick={()=>open('about')}><Info/>{help}</button>
+   </aside>
+   <main className={path!==-1?'walking':''}>
+    {mode==='atlas'?<Stage item={item} pick={pick} side={side} dark={dark} full={full} setFull={()=>setFull(!full)} openMenu={()=>{setFull(false);setSide(true)}} toMRI={()=>switchMode('mri')}/>:<>
+    <Mri item={item} pick={pick}/><button className="return float" onClick={()=>switchMode('atlas')}><Box/>{front}</button></>}
+    {path!==-1&&<div className="walkingBar"><button aria-label={back} disabled={!step} onClick={()=>walk(path,step-1)}><ChevronLeft/></button><button onClick={()=>open('pathways')}><Waypoints/>{stepName} <small>{step+1}/{slots.length}</small></button><button aria-label={t('Next','Dalej','Weiter')} disabled={step===slots.length-1} onClick={()=>walk(path,step+1)}><ChevronRight/></button><button aria-label={close} onClick={()=>setPath(-1)}><X/></button></div>}
+   </main>
+   <section aria-label={name(item.id)} className="detail">
+    <button className="grip" aria-label={t('Resize panel','Zmień rozmiar','Größe ändern')} onPointerDown={e=>{dragging.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerUp={e=>{const d=e.clientY-dragging.current;setSheet(Math.abs(d)<12?(sheet===1?2:1):d>0?Math.max(0,sheet-1):Math.min(2,sheet+1))}} onKeyDown={e=>{if(e.key==='Enter')setSheet(sheet===1?2:1)}}><span/></button>
+    <div className="detailHead" onPointerDown={e=>{touch.current=e.clientY}} onPointerUp={e=>{if(Math.abs(touch.current-e.clientY)>28)setSheet(touch.current<e.clientY?0:2)}}>
+     <div className="crumb"><button onClick={()=>{expand([item.group]);setSide(true);setDrawer(true)}}><i style={{background:item.color}}/>{group(item.group)}</button>
+     <div>{iconPanel(mark,<Bookmark className={isSaved?'saved':''} fill={isSaved?'currentColor':'none'}/>,()=>setSaved(isSaved?saved.filter(x=>x!==item.id):[...saved,item.id]))}
+     {iconPanel(share,copied?<Check className="saved"/>:<Share2/>,shareLink)}</div></div>
+     <h1 onClick={()=>{if(sheet===0)setSheet(1)}}>{name(item.id)}</h1>
+     <p className="latin">{lang==='en'?item.alt:item.name+' · '+item.alt}</p>
+    </div>
+    <div className="tabs">{tabs.map(([k,label])=><button key={k} className={panel===k?'current':''} onClick={()=>{setPanel(k);if(sheet===0)setSheet(1)}}>{label}</button>)}</div>
+    <div className="detailsScroll" ref={scroller}>
+     {path>=0&&<div className="pathNote"><Waypoints/>{t(pathways[path][5],pathways[path][6],pathways[path][7])}<button onClick={()=>show(pathways[path][4])}>{fig(pathways[path][4])}<ArrowUpRight/></button></div>}
+     {panel==='overview'&&<>
+      <p className="intro">{local?local[offset]:item.text}</p>
+      <h3><Activity/>{t('Key functions','Główne funkcje','Funktionen')}</h3>
+      <ul className="functions">{(local?local[offset+1].split('/'):item.tasks).map((text:string)=><li key={text}>{text}</li>)}</ul>
+     </>}
+     {panel==='links'&&<><h3><Waypoints/>{t('Connections & relations','Połączenia i relacje','Verbindungen & Lage')}</h3>
+      <p className="fine">{t('Selected pathways and nearby structures. Some links are indirect.','Wybrane drogi i struktury sąsiednie. Część połączeń jest pośrednia.','Ausgewählte Bahnen und Nachbarstrukturen. Einige Verbindungen sind indirekt.')}</p>
+      {item.links.map(({id,detail},i)=><button className="relation" key={id+i} onClick={()=>visit(id)}><span><i style={{background:byId[id].color}}/>{name(id)}<ChevronRight/></span>{!local&&<p>{detail}</p>}</button>)}
+     </>}
+     {panel==='clinical'&&<>
+      <h3><Stethoscope/>{t('Possible effects of damage','Możliwe skutki uszkodzenia','Mögliche Ausfälle')}</h3><p className="intro">{local?local[offset+2]:item.damage}</p>
+      <div className="notice">{t('Effects depend on the side, extent and cause of injury. This atlas is for study only. Sudden neurological symptoms require emergency care.','Objawy zależą od strony, zakresu i przyczyny uszkodzenia. Atlas służy wyłącznie do nauki. Nagłe objawy neurologiczne wymagają pilnej pomocy medycznej.','Die Folgen hängen von Seite, Ausmaß und Ursache der Schädigung ab. Nur für Lernzwecke. Plötzliche neurologische Symptome erfordern sofortige medizinische Hilfe.')}</div>
+     </>}
+     {lang!=='en'&&<button className="textLink" onClick={()=>setAllText(!allText)}><Languages/>{allText?t('Summary','Wróć do skrótu','Zur Kurzfassung'):t('English','Pełny opis po angielsku','Englischer Volltext')}</button>}
+     <div className="subhead"><h3><BookOpen/>{t('Reference figures','Ryciny','Abbildungen')}</h3><button onClick={()=>{setGallery('');open('gallery')}}>{t('View all','Wszystkie','Alle')}<ChevronRight size={14}/></button></div>
+     <div className="thumbs">{item.figs.slice(0,2).map(thumb)}</div>
+     <button className="sources" onClick={()=>open('about')}><Library/>{t('Sources & further reading','Źródła i literatura','Quellen & Literatur')}<ChevronRight/></button>
+    </div>
+    <div className="pager">
+     <button onClick={()=>visit(entries[(at+entries.length-1)%entries.length].id)}><ChevronLeft/>{t('Previous','Wstecz','Zurück')}</button>
+     <small>{at+1} / {entries.length}</small>
+     <button onClick={()=>visit(entries[(at+1)%entries.length].id)}>{t('Next','Dalej','Weiter')}<ChevronRight/></button>
+    </div>
+   </section>
+   {!full&&<button className="mobile listMobile float" onClick={()=>{setDrawer(true);setSide(true)}} title={structures}><Library/></button>}
+  </div>
+  {copied&&<div className="toast" role="status"><Check/>{t('Link copied','Skopiowano link','Link kopiert')}</div>}
+  <dialog ref={dialog} onCancel={()=>open('')} onClick={e=>{if(e.target===dialog.current)open('')}} className={'modal '+modal} aria-labelledby="modalHeading">
+   <div className="modalInside"><div className="modalTop">{modal==='figure'&&origin&&iconPanel(back,<ChevronLeft/>,()=>open(origin))}<h2 id="modalHeading">{{saved:bookmarks,gallery:library,about:help,pathways:routes,menu:'NeuroAtlas',share,figure:fig(figure),'':''}[modal]}</h2>{iconPanel(close,<X/>,()=>open(''))}</div>
+   <div className="modalBody">
+    {modal==='menu'&&<div className="navList">{nav}<button onClick={()=>{open('');setDrawer(true);setSide(true)}}><Library/>{structures}</button>{buttons}<button onClick={()=>open('about')}><Info/>{help}</button></div>}
+    {modal==='share'&&<input className="share" value={pathname} onFocus={e=>e.target.select()} readOnly/>}
+    {modal==='saved'&&(saved.length?<div className="found">{saved.map(id=>row(byId[id]))}</div>:<div className="empty"><Bookmark/><h3>{t('No saved structures yet','Brak zapisanych struktur','Noch keine Lesezeichen')}</h3><p>{t('Use the bookmark by a structure’s name to save it on this device.','Użyj zakładki obok nazwy struktury, aby zapisać ją na tym urządzeniu.','Mit dem Lesezeichen neben dem Namen speicherst du eine Struktur auf diesem Gerät.')}</p></div>)}
+    {modal==='pathways'&&<><p>{t('Follow a sequence of selected landmarks. Intermediate relays may be omitted.','Prześledź wybrane punkty drogi. Niektóre stacje pośrednie pominięto.','Folge ausgewählten Stationen. Zwischenschritte können ausgelassen sein.')}</p>{pathways.map(([a,b,c,ids],i)=><button className="route" key={a} onClick={()=>walk(i,0)}><Waypoints/><div><strong>{t(a,b,c)}</strong><small>{name(ids.split(' ')[0])} → {name(ids.split(' ').at(-1)!)}</small></div><ChevronRight/></button>)}</>}
+    {modal==='gallery'&&<><div className="finder"><Search/><input placeholder={t('Search figures…','Szukaj rycin…','Abbildungen suchen…')} value={gallery} onChange={e=>setGallery(e.target.value)}/></div>
+    <div className="galleryGrid">{figs.map(k=><div key={k}>{thumb(k)}<span>{fig(k)}</span></div>)}</div>{!figs.length&&t('No results','Brak wyników','Keine Treffer')}</>}
+    {modal==='figure'&&<><div className="largeFigure" key={figure}><img style={{width:figureScale*100+'%',height:figureScale*100+'%'}} src={plate.file} alt={fig(figure)}/></div><div className="figControls">
+     {iconPanel('−',<ZoomOut/>,()=>zoom(Math.max(1,figureScale-.5)))}{iconPanel('1×',<RotateCcw/>,()=>zoom(1))}{iconPanel('+',<ZoomIn/>,()=>zoom(Math.min(5,figureScale+.5)))}
+     <a target="_blank" rel="noreferrer" href={plate.file}>{t('Original','Oryginał','Original')}<ExternalLink/></a>
+    </div><div className="credit"><a href={plate.url} target="_blank" rel="noreferrer">{plate.author}<ArrowUpRight/></a> · <a target="_blank" rel="noreferrer" href={plate.license==='Public domain'?'https://creativecommons.org/publicdomain/mark/1.0/':'https://creativecommons.org/licenses/by/'+plate.license.split(' ').at(-1)+'/'}>{plate.license}</a></div>
+    <div className="related">{entries.filter(e=>e.figs.includes(figure)).map(e=><button key={e.id} onClick={()=>visit(e.id)}>{name(e.id)}</button>)}</div></>}
+    {modal==='about'&&<div className="info">
+     <h3><BookOpen/>{name(item.id)}</h3>
+     {item.refs.map(id=><a target="_blank" rel="noreferrer" key={id} href={references[id].url}>{references[id].title} · {references[id].author}<ArrowUpRight/></a>)}
+     <h3>{t('Atlas coverage','Zakres atlasu','Umfang')}</h3>
+     <p>{t('An educational selection of human anatomy. The study notes and translations have not been independently reviewed by a clinician. Boundaries, function and lesion effects vary. This atlas is unsuitable for diagnosis or treatment.','Wybrane struktury anatomiczne człowieka do nauki. Opisy i tłumaczenia nie przeszły niezależnej weryfikacji klinicznej. Granice, funkcje i objawy mogą się różnić. Atlas nie służy do diagnostyki ani leczenia.','Eine Auswahl der menschlichen Anatomie zum Lernen. Texte und Übersetzungen wurden nicht unabhängig klinisch geprüft. Grenzen, Funktionen und Symptome variieren. Der Atlas eignet sich nicht für Diagnostik oder Therapie.')}</p>
+     <h3>{t('Models & licenses','Modele i licencje','Modelle & Lizenzen')}</h3>
+     <p>{t('Brain surfaces and T1 sections come from a single MRI dataset. The modified SPL-PNL segmentation is smoothed and grouped for display. Functional territories are approximate. MRI views use radiological orientation, with right on screen left in axial and coronal views.','Wygładzone powierzchnie mózgowia i przekroje T1 pochodzą z jednego badania MR atlasu SPL-PNL. Obszary funkcjonalne są przybliżone. W przekrojach osiowych i czołowych prawa strona pacjenta jest po lewej.','Geglättete Hirnoberflächen und T1-Schnitte stammen aus einem einzelnen SPL-PNL-Datensatz. Funktionelle Areale sind Näherungen. In axialen und koronaren MRT-Bildern ist rechts im Körper links im Bild.')}</p>
+     <a href="https://www.openanatomy.org/atlas-pages/atlas-spl-nac-brain.html" target="_blank" rel="noreferrer">SPL / Open Anatomy · Brigham and Women’s Hospital<ExternalLink/></a><a href="/models/SLICER.txt" target="_blank">3D Slicer License<ExternalLink/></a>
+     <p>{t('Nerves, vessels and spinal models are separate Z-Anatomy illustrations. Courses and branches are simplified. Original plates retain historical labels.','Nerwy, naczynia i rdzeń przedstawiono na oddzielnych modelach Z-Anatomy. Przebieg i rozgałęzienia są uproszczone. Ryciny zachowują oryginalne podpisy.','Nerven, Gefäße und Rückenmark sind separate Z-Anatomy-Modelle mit vereinfachten Verläufen. Originalabbildungen enthalten historische Beschriftungen.')}</p>
+     <a href="/models/Z-ANATOMY.txt" target="_blank">Z-Anatomy · Lluís Vinent Juanico · CC BY-SA 4.0<ExternalLink/></a>
+     <a href="https://github.com/ctrlaltjakub/Neuroanatomy" target="_blank" rel="noreferrer">GitHub · NeuroAtlas<ExternalLink/></a>
+    </div>}
+   </div></div>
+  </dialog>
+ </div>
+}
+createRoot(document.getElementById('root')!).render(<Root/>)

@@ -12,3 +12,11 @@ An educational, interactive atlas of human gross neuroanatomy. It is a selection
 ## Geometry pipeline
 
 The processed models are included. For reproducibility run scripts/brain.py from a directory containing the pinned SPL checkout as atlas, using Python 3.12 with NumPy, scipy, scikit-image, trimesh, fast-simplification and vtk. It uses the 1 mm NRRD coordinate grid, masks extracranial features and produces compact meshes. For the other bank obtain NervousSystem100.fbx and CardioVascular41.fbx from the pinned Z-Anatomy source and run node /path/to/scripts/export-fbx.mjs on each basename, redirecting stdout to NervousSystem100.tsv and CardioVascular41.tsv respectively. Run scripts/nerves.py in the same directory. Check the output geometry after changing the tooling.
+
+## Development
+
+Use Node.js 24 and run `npm ci`, then `npm run dev`. Use `npm run build` for a production build. It checks mesh integrity, links between entries, image and citation identifiers, localized notes, MRI dimensions and pathway steps before TypeScript and Vite.
+
+The default language is English. Polish and German provide localized summaries and an option to read the extended English text. Original image labels and citation titles are preserved. Language, theme and bookmarks use local storage. A share URL includes the current entry, language and viewer mode.
+
+Use drag to rotate, Shift + drag to pan, wheel or pinch to zoom. Two fingers pan the touch view. Arrow keys and plus/minus work with the 3D canvas focused. Press / to search. On small screens pull the detail handle to resize the sheet. WebGL 2 and a modern browser with DecompressionStream are required for the interactive model. No user account or server-side database is needed.
